@@ -1,0 +1,214 @@
+import { useId, useState } from 'react'
+import { Link } from 'react-router'
+import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, X } from 'lucide-react'
+import { rutaFicha, useDatos } from '../estado.jsx'
+import { dos, fecha, RELACION, TIPO_NOMBRE } from '../lib/texto.js'
+
+export function Encabezado({ titulo, entradilla, meta, inicio }) {
+  return (
+    <header className={`encabezado${inicio ? ' encabezado--inicio' : ''}`}>
+      <div className="encabezado__texto">
+        <h1 className="h1">{titulo}</h1>
+        {entradilla && <p className="cuerpo encabezado__entradilla">{entradilla}</p>}
+      </div>
+      {meta && <p className="etq encabezado__meta">{meta}</p>}
+    </header>
+  )
+}
+
+// Estructura/Cabecera de grupo: Tono=Fuerte en página, Énfasis en el panel y en las letras
+export function CabeceraGrupo({ children, id, enfasis, compacta, extra, tema, nivel = 2 }) {
+  const H = `h${nivel}`
+  return (
+    <div className={`cab-grupo${enfasis ? ' cab-grupo--enfasis' : ''}${compacta ? ' cab-grupo--compacta' : ''}`} data-tema={tema}>
+      <H id={id} className={compacta ? 'h4' : 'h3'}>{children}</H>
+      {extra && <span className="etq">{extra}</span>}
+    </div>
+  )
+}
+
+export const Etiqueta = ({ children, solida, tema }) => (
+  <span className={`etiqueta${solida ? ' etiqueta--solida' : ''}`} data-tema={tema}>{children}</span>
+)
+
+// Punto clave: «01» + frase + enlace opcional «↳ ficha»
+export function PuntosClave({ puntos, columnas = 2 }) {
+  const store = useDatos()
+  return (
+    <ol className="rejilla puntos" style={{ '--cols': columnas }}>
+      {puntos.map((p, i) => {
+        const destino = p.enlace && store.contenido[p.enlace]
+        return (
+          <li key={i} className="celda punto">
+            <span className="etq">{dos(i + 1)}</span>
+            <div>
+              <p className="cuerpo">{p.texto}</p>
+              {destino && <Link className="peq-d punto__enlace" to={rutaFicha(destino)}>↳ {destino.titulo}</Link>}
+            </div>
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+export function Preguntas({ items, abierta = 0 }) {
+  const store = useDatos()
+  const [abiertas, setAbiertas] = useState(() => new Set(abierta === null ? [] : [abierta]))
+  const base = useId()
+  return (
+    <div className="preguntas">
+      {items.map((q, i) => {
+        const open = abiertas.has(i)
+        return (
+          <div key={i} className="pregunta">
+            <h3 className="h3">
+              <button type="button" className="pregunta__boton" aria-expanded={open} aria-controls={`${base}-${i}`}
+                onClick={() => setAbiertas((s) => { const n = new Set(s); open ? n.delete(i) : n.add(i); return n })}>
+                <span>{q.pregunta}</span>
+                {q.perspectiva && <Etiqueta>{store.perspectiva[q.perspectiva]?.nombre}</Etiqueta>}
+                <ChevronDown aria-hidden="true" className={`pregunta__icono${open ? ' gira' : ''}`} size={20} />
+              </button>
+            </h3>
+            <div id={`${base}-${i}`} hidden={!open} className="cuerpo pregunta__respuesta">{q.respuesta}</div>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+// «Para saber más»: relaciones salientes y, al revés, «Enlazado desde»
+export function relacionesDe(store, id) {
+  const salen = store.relaciones.filter((r) => r.origen_id === id).map((r) => ({ c: store.contenido[r.destino_id], tipo: RELACION[r.tipo], sale: true }))
+  const entran = store.relaciones.filter((r) => r.destino_id === id).map((r) => ({ c: store.contenido[r.origen_id], tipo: 'Enlazado desde', sale: false }))
+  return [...salen, ...entran].filter((x) => x.c)
+}
+
+const etiquetaDestino = (store, c) => {
+  const extra = c.tipo === 'recurso' ? c.recurso?.tipo_recurso : c.tipo === 'historia' ? store.perspectiva[c.perspectivas[0]]?.nombre : store.aspecto[c.aspectos[0]]?.nombre
+  return [TIPO_NOMBRE[c.tipo], extra].filter(Boolean).join(' · ')
+}
+
+export function Relaciones({ id, max = 6 }) {
+  const store = useDatos()
+  const lista = relacionesDe(store, id).slice(0, max)
+  if (!lista.length) return null
+  return (
+    <ul className="rejilla relaciones" style={{ '--cols': 3 }}>
+      {lista.map(({ c, tipo, sale }) => (
+        <li key={`${tipo}-${c.id}`} className="celda relacion">
+          <Link to={rutaFicha(c)} className="relacion__enlace">
+            <span className="relacion__cab">
+              <span className="etq">{tipo}</span>
+              {sale ? <ArrowRight size={16} aria-hidden="true" /> : <ArrowLeft size={16} aria-hidden="true" />}
+            </span>
+            <span className="relacion__destino" data-tema={c.seccion.color}>
+              <span className="nota-d relacion__seccion"><i className="cuadro" aria-hidden="true" />{etiquetaDestino(store, c)}</span>
+              <span className="peq-d">{c.titulo}</span>
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+export function ListaFuentes({ ids, compacta }) {
+  const store = useDatos()
+  const fuentes = ids.map((i) => store.fuentes[i]).filter(Boolean)
+  return (
+    <ol className={`fuentes${compacta ? ' fuentes--compacta' : ''}`}>
+      {fuentes.map((f, i) => {
+        const org = store.organizaciones[f.organizacion_id]?.nombre
+        const contenido = (
+          <>
+            <span className="peq-d">{f.titulo}{f.url && <ArrowUpRight size={14} aria-hidden="true" className="fuente__flecha" />}</span>
+            <span className="nota">{[org, f.fecha_consulta && `Consultado ${fecha(f.fecha_consulta)}`].filter(Boolean).join(' · ')}</span>
+          </>
+        )
+        return (
+          <li key={f.id} className="fuente">
+            <span className="etq fuente__n">{dos(i + 1)}</span>
+            {f.url
+              ? <a className="fuente__texto" href={f.url} target="_blank" rel="noreferrer">{contenido}<span className="solo-lector"> (se abre en otra pestaña)</span></a>
+              : <span className="fuente__texto">{contenido}</span>}
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+export function Dato({ k, children }) {
+  return (
+    <div className="dato">
+      <dt className="nota">{k}</dt>
+      <dd className="nota-d">{children}</dd>
+    </div>
+  )
+}
+
+export function ErrorCarga({ onRetry, titulo = 'No se ha podido cargar' }) {
+  return (
+    <div className="aviso-error" role="alert">
+      <div className="aviso-error__texto">
+        <p className="peq-d">{titulo}</p>
+        <p className="peq">Comprueba la conexión y vuelve a intentarlo. No has perdido nada de lo que tenías puesto.</p>
+      </div>
+      <button type="button" className="boton boton--ancho" onClick={onRetry}>Reintentar</button>
+    </div>
+  )
+}
+
+export function Esqueleto({ bloques = ['Resumen', 'Datos', 'Enlaces'] }) {
+  return (
+    <div className="esqueleto" aria-busy="true" aria-live="polite">
+      <span className="solo-lector">Cargando…</span>
+      <div className="esqueleto__cab"><i style={{ width: '20%' }} /><i style={{ width: '80%' }} /><i style={{ width: '60%' }} /></div>
+      {bloques.map((b) => (
+        <div key={b}>
+          <CabeceraGrupo compacta enfasis nivel={3}>{b}</CabeceraGrupo>
+          {[70, 85, 55].map((w, i) => <div key={i} className="esqueleto__fila"><i style={{ width: `${w}%` }} /></div>)}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export function ListaSinResultados({ onLimpiar }) {
+  return (
+    <div className="sin-resultados" role="status">
+      <div>
+        <p className="h3">Ningún contenido con estos filtros</p>
+        <p className="peq">Quita alguno o límpialos todos para ver más contenidos.</p>
+      </div>
+      <button type="button" className="boton" onClick={onLimpiar}>Limpiar filtros</button>
+    </div>
+  )
+}
+
+export function QuitarEtiqueta({ children, onQuitar, etiqueta }) {
+  return (
+    <button type="button" className="etiqueta etiqueta--solida etiqueta--quitar" onClick={onQuitar} aria-label={`Quitar ${etiqueta}`}>
+      {children}<X size={12} aria-hidden="true" />
+    </button>
+  )
+}
+
+// tabler/layout-sidebar-right-collapse, exportado de Figma (no está en lucide)
+export const IconoCerrarPanel = (props) => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+    <path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6Z" /><path d="M15 4v16" /><path d="m9 10 2 2-2 2" />
+  </svg>
+)
+
+// Medidor de tiempo de lectura (tres barras, como en las cards de Figma)
+export function Medidor({ minutos }) {
+  const n = minutos == null ? 0 : minutos < 3 ? 1 : minutos <= 10 ? 2 : 3
+  return (
+    <span className="medidor" aria-hidden="true">
+      {[1, 2, 3].map((i) => <i key={i} className={i <= n ? 'lleno' : ''} />)}
+    </span>
+  )
+}

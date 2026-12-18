@@ -1,0 +1,119 @@
+// Cards de contenido: cada tipo tiene la suya (Entidades › B · Contenido).
+// abre="vista" abre la vista previa en el panel (listados); abre="ficha" lleva a la ficha (home, relacionados).
+import { Link } from 'react-router'
+import { ArrowUpRight, Image } from 'lucide-react'
+import { rutaFicha, useDatos, useUI } from '../estado.jsx'
+import { Etiqueta, Medidor } from './base.jsx'
+import { mesAno } from '../lib/texto.js'
+
+function Disparador({ c, abre, children, className = 'h3' }) {
+  const { vista, alternarVista } = useUI()
+  if (abre === 'ficha') return <Link to={rutaFicha(c)} className={`${className} card__accion`}>{children}</Link>
+  return (
+    <button type="button" className={`${className} card__accion`} aria-expanded={vista === c.id} aria-controls="panel-derecho"
+      onClick={() => alternarVista(c.id)}>
+      {children}
+    </button>
+  )
+}
+
+const activa = (vista, c) => (vista === c.id ? ' es-activa' : '')
+const tiempoTexto = (c) => [c.formato?.nombre, c.tiempo_lectura && `${c.tiempo_lectura} min`].filter(Boolean).join(' · ')
+
+export function TerminoFila({ c, abre = 'vista', definicion }) {
+  const store = useDatos()
+  const { vista } = useUI()
+  return (
+    <article className={`card fila-termino${activa(vista, c)}`} data-tema={c.seccion.color}>
+      <Disparador c={c} abre={abre}>{c.titulo}</Disparador>
+      <p className="peq fila-termino__def">{definicion || c.resumen_card}</p>
+      <span className="fila-termino__cat"><Etiqueta solida>{store.aspecto[c.aspectos[0]]?.nombre}</Etiqueta></span>
+    </article>
+  )
+}
+
+export function TemaCard({ c, abre = 'vista' }) {
+  const store = useDatos()
+  const { vista } = useUI()
+  return (
+    <article className={`card card-tema${activa(vista, c)}`} data-tema={c.seccion.color}>
+      <div className="card__cuerpo">
+        <Disparador c={c} abre={abre}>{c.titulo}</Disparador>
+        <p className="peq card__sec">{c.resumen_card}</p>
+      </div>
+      <div className="card__pie">
+        <span className="celda-pie celda-pie--tiempo"><Medidor minutos={c.tiempo_lectura} /><span className="etq">{c.tiempo_lectura} min</span></span>
+        <span className="celda-pie celda-pie--llena nota-d">{c.aspectos.map((a) => store.aspecto[a]?.nombre).join(' · ')}</span>
+        <span className="celda-pie celda-pie--icono"><ArrowUpRight size={16} aria-hidden="true" /></span>
+      </div>
+    </article>
+  )
+}
+
+export function HistoriaCard({ c, abre = 'vista', conPortada = true }) {
+  const store = useDatos()
+  const { vista } = useUI()
+  const h = c.historia || {}
+  return (
+    <article className={`card card-historia${activa(vista, c)}`} data-tema={c.seccion.color}>
+      <div className="card-historia__persona">
+        <span className="inicial h3" aria-hidden="true">{h.persona?.[0]}</span>
+        <span className="card-historia__nombre">
+          <span className="peq-d">{h.persona}</span>
+          <span className="nota card__sec">{h.contexto}</span>
+        </span>
+        <span className="celda-pie--icono"><ArrowUpRight size={16} aria-hidden="true" /></span>
+      </div>
+      {conPortada && h.portada && <Portada />}
+      <div className="card__cuerpo card-historia__cita">
+        <Disparador c={c} abre={abre}>{c.titulo}</Disparador>
+      </div>
+      <div className="card__pie">
+        <span className="celda-pie celda-pie--llena celda-pie--tiempo"><Medidor minutos={c.tiempo_lectura} /><span className="etq">{tiempoTexto(c)}</span></span>
+        <span className="celda-pie nota-d">{store.perspectiva[h.perspectiva_narradora_id]?.nombre}</span>
+      </div>
+    </article>
+  )
+}
+
+export function RecursoCard({ c, abre = 'vista' }) {
+  const store = useDatos()
+  const { vista } = useUI()
+  const r = c.recurso || {}
+  return (
+    <article className={`card card-recurso${activa(vista, c)}`} data-tema={c.seccion.color}>
+      <div className="card__cuerpo card-recurso__cab">
+        <div>
+          <Disparador c={c} abre={abre}>{c.titulo}</Disparador>
+          <p className="peq card__sec">{c.resumen_card === c.que_es ? store.organizaciones[r.organizacion_id]?.nombre : c.resumen_card}</p>
+        </div>
+        <ArrowUpRight size={16} aria-hidden="true" />
+      </div>
+      <dl className="card__pie card-recurso__datos">
+        <div className="celda-pie"><dt className="etq">Tipo</dt><dd className="peq-d">{r.tipo_recurso}</dd></div>
+        <div className="celda-pie"><dt className="etq">Ámbito</dt><dd className="peq-d">{c.ambito?.id === 'espana' ? 'Estatal' : c.ambito?.nombre.replace('Comunidad de ', '')}</dd></div>
+        <div className="celda-pie"><dt className="etq">Comprobado</dt><dd className="peq-d">{mesAno(r.fecha_ultima_comprobacion)}</dd></div>
+      </dl>
+    </article>
+  )
+}
+
+export const Portada = ({ alta }) => (
+  <div className={`portada${alta ? ' portada--alta' : ''}`} aria-hidden="true">
+    <Image size={16} /><span className="etq">Portada</span>
+  </div>
+)
+
+export function CardDe({ c, abre }) {
+  if (c.tipo === 'termino') return <TerminoFila c={c} abre={abre} />
+  if (c.tipo === 'tema') return <TemaCard c={c} abre={abre} />
+  if (c.tipo === 'historia') return <HistoriaCard c={c} abre={abre} />
+  return <RecursoCard c={c} abre={abre} />
+}
+
+// Rejilla de cards en 2 columnas (los términos van en filas a todo el ancho)
+export function ListaCards({ items, abre, cols = 2 }) {
+  if (!items.length) return null
+  if (items[0].tipo === 'termino') return <div className="filas">{items.map((c) => <TerminoFila key={c.id} c={c} abre={abre} />)}</div>
+  return <div className="rejilla cards" style={{ '--cols': cols }}>{items.map((c) => <div key={c.id} className="celda"><CardDe c={c} abre={abre} /></div>)}</div>
+}
