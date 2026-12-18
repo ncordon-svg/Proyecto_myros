@@ -236,7 +236,7 @@ const temas = [
       { texto: 'Usa el nombre y los pronombres que pida la persona, también cuando no está.', enlace: 'pronombres' },
       { texto: 'Cambia correo, tarjeta y directorio sin esperar al cambio registral.' },
       { texto: 'Si alguien se equivoca, corrige en breve y sigue.', enlace: 'malgenerizar' },
-    ], { fecha: '2026-03-12', nota: 'Tema nuevo, con pautas para equipos y responsables.', fuentes: ['guia-lenguaje-felgtbi'] }),
+    ], { formato: 'texto-breve', fecha: '2026-03-12', nota: 'Tema nuevo, con pautas para equipos y responsables.', fuentes: ['guia-lenguaje-felgtbi'] }),
   tema('mitos-frecuentes', 'Mitos frecuentes sobre las personas trans', 'Qué hay de cierto en lo que se suele oír.', 'Qué hay de cierto en lo que se suele oír.',
     ['entender', 'explicar'], ['quiero-entender'], 7, 'Entender y nombrar', [
       { texto: 'Ser trans no es una moda: hay personas trans en todas las épocas y culturas.' },

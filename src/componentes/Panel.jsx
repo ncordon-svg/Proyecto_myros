@@ -1,6 +1,6 @@
 // Panel derecho (Patrones 03.2): la navegación (pestañas) va en la barra y aquí solo el contenido.
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { ArrowRight, ArrowUpRight, BookOpen, ChevronDown, Clock, Info, Quote, Search, SlidersHorizontal, X } from 'lucide-react'
 import { PESTANAS, rutaFicha, useDatos, useDetalle, useUI } from '../estado.jsx'
 import { CabeceraGrupo, Dato, Esqueleto, ErrorCarga, Etiqueta, IconoCerrarPanel, ListaFuentes, QuitarEtiqueta, relacionesDe } from './base.jsx'
@@ -100,13 +100,36 @@ function Busqueda() {
   const masBuscado = ['identidad-de-genero', 'cambio-de-nombre-y-sexo-en-el-dni', 'pronombres', 'chrysallis'].map((id) => store.contenido[id]).filter(Boolean)
   const seccionAmbito = ambito !== 'todo' && store.seccion[ambito]
 
+  // Teclado como en el Campo de búsqueda de Figma Make (06.7): flechas, Intro y Escape
+  const navigate = useNavigate()
+  const [activo, setActivo] = useState(-1)
+  const opcionesLista = nq ? resultados
+    : [...recientes.map((r) => store.contenido[r.id]).filter(Boolean), ...masBuscado]
+  useEffect(() => { setActivo(-1) }, [nq, ambito])
+  const idOpcion = (i) => `sugerencia-${i}`
+  const teclas = (e) => {
+    const n = opcionesLista.length
+    if (e.key === 'ArrowDown' && n) { e.preventDefault(); setActivo((a) => (a + 1) % n) }
+    else if (e.key === 'ArrowUp' && n) { e.preventDefault(); setActivo((a) => (a <= 0 ? n - 1 : a - 1)) }
+    else if (e.key === 'Escape' && q) { e.preventDefault(); e.stopPropagation(); setQ('') }
+  }
+  const elegir = () => {
+    const c = opcionesLista[activo] || (nq && resultados[0])
+    if (!c) return
+    guardar(c); navigate(rutaFicha(c))
+  }
+  let n = -1
+  const sig = () => { n += 1; return { id: idOpcion(n), activa: activo === n } }
+
   return (
     <div className="busqueda">
-      <form role="search" className="campo-busqueda" onSubmit={(e) => { e.preventDefault(); if (resultados[0]) input.current?.blur() }}>
+      <form role="search" className="campo-busqueda" onSubmit={(e) => { e.preventDefault(); elegir() }}>
         <Search size={18} aria-hidden="true" />
         <label htmlFor="buscar" className="solo-lector">Buscar en MYROS</label>
         <input id="buscar" ref={input} type="search" className="peq" placeholder="Busca un término, tema o recurso" value={q}
-          onChange={(e) => setQ(e.target.value)} autoComplete="off" />
+          onChange={(e) => setQ(e.target.value)} onKeyDown={teclas} autoComplete="off"
+          role="combobox" aria-expanded={opcionesLista.length > 0} aria-controls="sugerencias" aria-autocomplete="list"
+          aria-activedescendant={activo >= 0 ? idOpcion(activo) : undefined} />
         {q && <button type="button" className="boton-icono" aria-label="Borrar la búsqueda" onClick={() => { setQ(''); input.current?.focus() }}><X size={16} aria-hidden="true" /></button>}
       </form>
       <div className="ambitos" role="group" aria-label="Buscar en">
@@ -117,6 +140,7 @@ function Busqueda() {
       </div>
 
       <p className="solo-lector" aria-live="polite">{nq ? `${resultados.length} resultados` : ''}</p>
+      <div id="sugerencias">
       {!nq && (
         <>
           {recientes.length > 0 && (
@@ -124,7 +148,7 @@ function Busqueda() {
               <CabeceraGrupo compacta nivel={3}>Búsquedas recientes</CabeceraGrupo>
               <ul className="sugerencias">
                 {recientes.map((r) => store.contenido[r.id] && (
-                  <li key={r.id}><Sugerencia c={store.contenido[r.id]} texto={r.texto} icono={Clock} /></li>
+                  <li key={r.id}><Sugerencia {...sig()} c={store.contenido[r.id]} texto={r.texto} icono={Clock} /></li>
                 ))}
               </ul>
               <button type="button" className="enlace-fila nota-d" onClick={() => { setRecientes([]); localStorage.removeItem(RECIENTES) }}>Borrar historial</button>
@@ -132,14 +156,14 @@ function Busqueda() {
           )}
           <CabeceraGrupo compacta nivel={3}>Lo más buscado</CabeceraGrupo>
           <ul className="sugerencias">
-            {masBuscado.map((c) => <li key={c.id}><Sugerencia c={c} icono={c.tipo === 'termino' ? BookOpen : Search} onElegir={guardar} /></li>)}
+            {masBuscado.map((c) => <li key={c.id}><Sugerencia {...sig()} c={c} icono={c.tipo === 'termino' ? BookOpen : Search} onElegir={guardar} /></li>)}
           </ul>
         </>
       )}
       {nq && resultados.length > 0 && (
         <>
           <CabeceraGrupo compacta nivel={3} extra={dos(resultados.length)}>Resultados</CabeceraGrupo>
-          <ul className="sugerencias">{resultados.map((c) => <li key={c.id}><Sugerencia c={c} onElegir={guardar} /></li>)}</ul>
+          <ul className="sugerencias">{resultados.map((c) => <li key={c.id}><Sugerencia {...sig()} c={c} onElegir={guardar} /></li>)}</ul>
         </>
       )}
       {nq && !resultados.length && (
@@ -169,13 +193,15 @@ function Busqueda() {
           )}
         </div>
       )}
+      </div>
     </div>
   )
 }
 
-function Sugerencia({ c, texto, icono: Icono = Search, onElegir }) {
+function Sugerencia({ c, texto, icono: Icono = Search, onElegir, id, activa }) {
   return (
-    <Link to={rutaFicha(c)} className="sugerencia" onClick={() => onElegir?.(c)}>
+    <Link to={rutaFicha(c)} id={id} className={`sugerencia${activa ? ' es-activa' : ''}`} onClick={() => onElegir?.(c)}
+      ref={(el) => activa && el?.scrollIntoView({ block: 'nearest' })}>
       <Icono size={16} aria-hidden="true" /><span className="peq">{texto || c.titulo}</span><span className="nota-d" data-tema={c.seccion.color}>{c.seccion.nombre}</span>
     </Link>
   )

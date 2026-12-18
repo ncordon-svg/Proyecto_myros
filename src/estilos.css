@@ -361,7 +361,8 @@ a.fuente__texto:hover .peq-d { text-decoration: underline; }
 .sugerencia { display: flex; align-items: center; gap: var(--e2); padding: var(--e3) var(--margen-panel); text-decoration: none; width: 100%; color: var(--fuerte); }
 .sugerencia .peq { flex: 1; }
 .sugerencia .nota-d { color: var(--enf); }
-.sugerencia:hover { background: var(--sup); }
+.sugerencia:hover, .sugerencia.es-activa { background: var(--sup); }
+.sugerencia.es-activa { box-shadow: inset 2px 0 0 var(--fuerte); }
 .busqueda__vacia { display: flex; flex-direction: column; }
 .busqueda__vacia > .boton { margin: var(--e4) var(--margen-panel); width: auto; }
 .enlace-fila { padding: var(--e3) var(--margen-panel); text-align: left; border-bottom: 1px solid var(--borde); text-decoration: underline; }

@@ -38,5 +38,13 @@ npm run dev
 2. En SQL Editor ejecuta `supabase/schema.sql` y después `supabase/seed.sql`.
 3. Copia la URL y la clave `anon` (Project Settings › API) en `.env` y en las variables de entorno de Vercel.
 
+## GitHub Pages
+
+Demo pública: https://ncordon-svg.github.io/Proyecto_myros/ (catálogo de componentes en `/componentes/`).
+
+- La publica `.github/workflows/pages.yml` en cada push a `componentes-make` o `main`. Compila con `BASE_PATH=/Proyecto_myros/`, que fija la ruta base de Vite y del router; en local y en Vercel la base sigue siendo `/`.
+- Es una SPA: al compilar se copia `index.html` como `404.html` para que recargar cualquier ruta funcione.
+- No usa servidor ni Supabase: lee los datos de ejemplo de `src/data/seed.js` y avisa con «Modo de prueba». La carga y el error de las vistas previas se simulan (0,4 s; error la primera vez en Fundación Triángulo) y el formulario de contacto no envía nada. Para guardar mensajes de verdad hace falta Supabase (variables `VITE_SUPABASE_*` como secretos del flujo) o publicar en Vercel.
+
 ## Vercel
 Importa el repositorio, añade `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` y despliega. `vercel.json` redirige todas las rutas a la app.

@@ -45,7 +45,14 @@ export async function cargarCatalogo() {
 }
 
 // El cuerpo completo de una ficha: se pide al abrir la vista previa o la ficha.
+// Sin Supabase (demo estática) se simulan los estados del prototipo de Figma: 0,4 s de carga
+// y un error la primera vez que se abre Fundación Triángulo, para poder probar «Reintentar».
+let errorSimulado = false
 export async function cargarDetalle(id, tipo) {
+  if (!supabase) {
+    await new Promise((r) => setTimeout(r, 400))
+    if (id === 'fundacion-triangulo' && !errorSimulado) { errorSimulado = true; throw new Error('Error simulado (demo)') }
+  }
   const tablaTipo = { termino: 'terminos', tema: 'temas', historia: 'historias', recurso: 'recursos' }[tipo]
   const [cuerpo, puntos, cFuentes] = await Promise.all([
     leer(tablaTipo, { filtro: ['contenido_id', id] }),

@@ -1,0 +1,53 @@
+# Publica MYROS en GitHub Pages: la app en /Proyecto_myros/ y el catálogo de componentes
+# (Figma Make) en /Proyecto_myros/componentes/. Sin Supabase: usa los datos de ejemplo.
+name: Publicar en GitHub Pages
+
+on:
+  push:
+    branches: [componentes-make, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            componentes-make/package-lock.json
+      - name: App MYROS
+        run: npm ci && npm run build
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+      - name: Catálogo de componentes
+        working-directory: componentes-make
+        run: npm ci && npx vite build --outDir ../dist/componentes --emptyOutDir
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/componentes/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

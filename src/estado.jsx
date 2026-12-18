@@ -24,6 +24,12 @@ export function DatosProvider({ children, cargando, error }) {
 
 // Cuerpo de una ficha, con caché. Estados: cargando, error (con reintento) y listo.
 const cache = new Map()
+// Las piezas que piden la misma ficha a la vez (resumen y fuentes del panel) comparten la petición
+const enCurso = new Map()
+const pedir = (id, tipo) => {
+  if (!enCurso.has(id)) enCurso.set(id, cargarDetalle(id, tipo).finally(() => enCurso.delete(id)))
+  return enCurso.get(id)
+}
 export function useDetalle(contenido) {
   const id = contenido?.id
   const [r, setR] = useState(() => (id && cache.has(id) ? { datos: cache.get(id) } : { cargando: !!id }))
@@ -33,7 +39,7 @@ export function useDetalle(contenido) {
     if (cache.has(id)) return setR({ datos: cache.get(id) })
     let vivo = true
     setR({ cargando: true })
-    cargarDetalle(id, contenido.tipo)
+    pedir(id, contenido.tipo)
       .then((datos) => { cache.set(id, datos); if (vivo) setR({ datos }) })
       .catch((error) => vivo && setR({ error }))
     return () => { vivo = false }
