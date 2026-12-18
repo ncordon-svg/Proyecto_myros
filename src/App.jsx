@@ -61,7 +61,6 @@ function Estructura() {
         <Barra />
         <div className="cuerpo-app">
           <main id="contenido" ref={main} tabIndex={-1} className="principal">
-            {modoLocal && <p className="aviso-local nota">Modo de prueba: datos de ejemplo locales, sin Supabase.</p>}
             <Routes>
               <Route path="/" element={<Inicio />} />
               <Route path="/aspectos/:id" element={<Aspecto />} />
@@ -69,6 +68,7 @@ function Estructura() {
               <Route path="/:seccion/:id" element={<Ficha />} />
               <Route path="*" element={<NoEncontrada />} />
             </Routes>
+            {modoLocal && <p className="aviso-local nota">Modo de prueba: datos de ejemplo locales, sin Supabase.</p>}
           </main>
           <PanelDerecho />
         </div>

@@ -29,7 +29,7 @@ export function PestanasPanel() {
           <button key={p} ref={(el) => (refs.current[p] = el)} type="button" role="tab" id={`pestana-${p}`} aria-selected={activa}
             aria-controls="panel-contenido" tabIndex={activa ? 0 : -1} title={PESTANAS[p]} aria-label={PESTANAS[p]}
             className={`pestana${activa ? ' es-activa' : ''}`} onClick={() => setPestana(p)} onKeyDown={(e) => mover(e, i)}>
-            <Icono size={18} aria-hidden="true" />
+            <Icono size={16} aria-hidden="true" />
           </button>
         )
       })}
@@ -306,14 +306,14 @@ export function BarraFiltros({ seccionId }) {
   const quitar = (k, v) => setParams(escribirFiltros(params, { ...f, [k]: f[k].filter((x) => x !== v) }, seccionId))
   return (
     <div className="barra-filtros" role="region" aria-label="Filtros aplicados">
-      <span className="peq-d">Filtros <span className="etq">{n}</span></span>
+      <span className="nota-d barra-filtros__titulo">Filtros <span className="etq">{n}</span></span>
       <div className="etiquetas">
         {Object.entries(f).flatMap(([k, vs]) => vs.map((v) => {
           const t = `${FILTROS[k].nombre.split(' ')[0]}: ${nombreValor(k, v, store)}`
           return <QuitarEtiqueta key={k + v} etiqueta={t} onQuitar={() => quitar(k, v)}>{t}</QuitarEtiqueta>
         }))}
       </div>
-      <button type="button" className="enlace nota-d" onClick={() => setParams(escribirFiltros(params, {}, seccionId))}>Limpiar todo</button>
+      <button type="button" className="barra-filtros__limpiar nota-d" onClick={() => setParams(escribirFiltros(params, {}, seccionId))}>Limpiar todo</button>
     </div>
   )
 }

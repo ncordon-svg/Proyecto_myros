@@ -28,12 +28,12 @@ export function Menu() {
           {menu && <span className="peq-d menu__marca">MYROS</span>}
           <button type="button" className="boton-icono boton-icono--claro" aria-expanded={menu} aria-controls="menu-lista"
             aria-label={menu ? 'Plegar el menú' : 'Desplegar el menú'} onClick={() => setMenu(!menu)}>
-            {menu ? <PanelLeftClose size={20} aria-hidden="true" /> : <PanelLeftOpen size={20} aria-hidden="true" />}
+            {menu ? <PanelLeftClose size={16} aria-hidden="true" /> : <PanelLeftOpen size={16} aria-hidden="true" />}
           </button>
         </div>
         <div id="menu-lista" className="menu__contenido">
           <NavLink to="/" end className={item} title={menu ? undefined : 'Inicio'}>
-            <House size={20} aria-hidden="true" /><span className="menu__texto">Inicio</span>
+            <House size={16} aria-hidden="true" /><span className="menu__texto">Inicio</span>
           </NavLink>
           <p className="nota menu__grupo" aria-hidden={!menu}>Secciones</p>
           <ul className="menu__lista">
@@ -42,7 +42,7 @@ export function Menu() {
               return (
                 <li key={s.id}>
                   <NavLink to={`/${s.slug}${sufijo}`} className={item} title={menu ? undefined : s.nombre}>
-                    <Icono size={20} aria-hidden="true" /><span className="menu__texto">{s.nombre}</span>
+                    <Icono size={16} aria-hidden="true" /><span className="menu__texto">{s.nombre}</span>
                     <span className="etq menu__num" aria-hidden="true">{dos(i + 1)}</span>
                   </NavLink>
                 </li>
@@ -50,7 +50,7 @@ export function Menu() {
             })}
           </ul>
           <button type="button" className="menu__item menu__pie" onClick={() => setDialogo('contacto')} title={menu ? undefined : 'Contacto'}>
-            <Mail size={20} aria-hidden="true" /><span className="menu__texto">Contacto</span>
+            <Mail size={16} aria-hidden="true" /><span className="menu__texto">Contacto</span>
           </button>
         </div>
       </nav>
@@ -86,23 +86,25 @@ export function Barra() {
     <div className="barra">
       <div className="barra__central">
         <button type="button" className="boton-icono boton-icono--claro solo-movil" aria-label="Abrir el menú" aria-expanded={menu} onClick={() => setMenu(true)}>
-          <MenuIcon size={20} aria-hidden="true" />
+          <MenuIcon size={16} aria-hidden="true" />
         </button>
         <Migas />
         <div className="barra__acciones">
           <button type="button" className="boton-icono boton-icono--claro" aria-label="Buscar" onClick={() => abrirPanel('busqueda')}>
-            <Search size={20} aria-hidden="true" />
+            <Search size={16} aria-hidden="true" />
           </button>
           <button type="button" className="boton-icono boton-icono--claro" aria-label="Avisos" aria-expanded={dialogo === 'avisos'} aria-controls="avisos"
             onClick={() => setDialogo(dialogo === 'avisos' ? null : 'avisos')}>
-            <Bell size={20} aria-hidden="true" />
+            <Bell size={16} aria-hidden="true" />
           </button>
-          {!panel.abierto && (
-            <button type="button" className="boton-icono boton-icono--claro" aria-label="Abrir el panel lateral" onClick={() => abrirPanel(pestanaPorDefecto)}>
-              <PanelRight size={20} aria-hidden="true" />
-            </button>
-          )}
         </div>
+        {!panel.abierto && (
+          <div className="barra__zona-cerrada">
+            <button type="button" className="boton-icono boton-icono--claro" aria-label="Abrir el panel lateral" onClick={() => abrirPanel(pestanaPorDefecto)}>
+              <PanelRight size={16} aria-hidden="true" />
+            </button>
+          </div>
+        )}
       </div>
       {panel.abierto && (
         <div className="barra__zona">
@@ -146,7 +148,7 @@ export function Avisos() {
           {novedades.map((c) => (
             <li key={c.id} className="novedad novedad--panel">
               <span className="etq">{diaMes(c.fecha_publicacion)}</span>
-              <div>
+              <div className="novedad__cuerpo">
                 <span className="nota-d novedad__seccion" data-tema={c.seccion.color}><i className="cuadro" aria-hidden="true" />{c.seccion.nombre}</span>
                 <Link to={`/${c.seccion.slug}/${c.id}`} className="h3 novedad__titulo card__accion">{c.titulo}</Link>
                 <p className="peq">{c.nota_novedad}</p>

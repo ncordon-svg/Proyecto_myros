@@ -204,6 +204,7 @@ const temas = [
         { titulo: 'Recibe la resolución', plazo: 'Hasta 1 mes más', texto: 'Cuando el cambio conste en el Registro, pide cita para renovar el DNI. El número sigue siendo el mismo.' },
       ],
       desarrollo: [
+        { cabecera: 'Qué dice la ley' },
         { titulo: 'Tu voluntad es suficiente', texto: 'La Ley 4/2023 reconoce la autodeterminación de género: la rectificación registral se basa en la voluntad de la persona, sin informes médicos ni psicológicos.' },
         { edades: [
           { titulo: 'Desde los 16 años', texto: 'Puedes pedirlo por tu cuenta, sin que nadie te autorice.' },

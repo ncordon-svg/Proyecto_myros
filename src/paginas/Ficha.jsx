@@ -1,17 +1,17 @@
 // Fichas completas: una plantilla por tipo (término, tema, historia, recurso).
 import { useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router'
-import { ArrowUpRight, FileText, Play } from 'lucide-react'
+import { ArrowUpRight, FileText, Play, Quote } from 'lucide-react'
 import { useDatos, useDetalle, usePagina } from '../estado.jsx'
-import { CabeceraGrupo, Encabezado, Esqueleto, ErrorCarga, Etiqueta, ListaFuentes, Preguntas, PuntosClave, Relaciones, relacionesDe } from '../componentes/base.jsx'
-import { Portada } from '../componentes/cards.jsx'
+import { CabeceraGrupo, Encabezado, Esqueleto, ErrorCarga, ListaFuentes, Preguntas, PuntosClave, Relaciones, relacionesDe } from '../componentes/base.jsx'
+import { HistoriaCard, Portada } from '../componentes/cards.jsx'
 import { dos, mesAno } from '../lib/texto.js'
 import NoEncontrada from './NoEncontrada.jsx'
 
 const ANCLAS = {
   termino: [['definicion', 'Definición'], ['uso', 'Cómo se usa'], ['comparacion', 'No confundir'], ['relacionados', 'Relacionados'], ['fuentes', 'Fuentes']],
   tema: [['lo-esencial', 'Lo esencial'], ['pasos', 'Paso a paso'], ['desarrollo', 'En detalle'], ['preguntas', 'Preguntas frecuentes'], ['relacionados', 'Para saber más'], ['fuentes', 'Fuentes']],
-  historia: [['historia', 'La historia'], ['claves', 'En pocas palabras'], ['preguntas', 'Preguntas'], ['relacionados', 'Para saber más'], ['fuentes', 'Fuentes']],
+  historia: [['historia', 'El relato'], ['preguntas', 'Lo que le ayudó'], ['mas-historias', 'Más historias'], ['relacionados', 'Para saber más'], ['fuentes', 'Fuentes']],
   recurso: [['lo-esencial', 'Lo esencial'], ['a-quien', 'A quién sirve'], ['alcance', 'Alcance'], ['relacionados', 'Relacionados'], ['fuentes', 'Fuentes']],
 }
 
@@ -35,14 +35,13 @@ export default function Ficha() {
   usePagina({ contexto: 'ficha', seccionId: c?.seccion_id, fichaId: c?.id, titulo: c?.titulo, anclas })
   if (!valido) return <NoEncontrada />
 
-  const meta = [c.formato?.nombre, c.tiempo_lectura && `${c.tiempo_lectura} min`, `Revisado ${mesAno(c.fecha_revision)}`].filter(Boolean).join(' · ')
+  const h = c.historia || {}
+  const meta = (c.tipo === 'historia'
+    ? [c.formato?.nombre, c.tiempo_lectura && `${c.tiempo_lectura} min`, h.anonimizada ? 'Seudónimo' : 'Con su nombre', h.consentimiento && 'Publicada con consentimiento']
+    : [c.formato?.nombre, c.tiempo_lectura && `${c.tiempo_lectura} min`, `Revisado ${mesAno(c.fecha_revision)}`]).filter(Boolean).join(' · ')
   return (
     <article data-tema={c.seccion.color} className="pagina-tema ficha">
-      <Encabezado titulo={c.titulo} entradilla={c.que_es} />
-      <div className="tira-meta">
-        <p className="etq">{meta}</p>
-        <div className="etiquetas">{c.aspectos.map((a) => <Etiqueta key={a}>{store.aspecto[a]?.nombre}</Etiqueta>)}</div>
-      </div>
+      <Encabezado titulo={c.titulo} entradilla={c.que_es} meta={meta} />
       {error ? <div className="relleno"><ErrorCarga onRetry={reintentar} titulo="No se ha podido cargar esta ficha" /></div>
         : !datos ? <Esqueleto bloques={['Lo esencial', 'Contenido']} />
           : (
@@ -59,7 +58,7 @@ export default function Ficha() {
               )}
               {datos.fuenteIds.length > 0 && (
                 <section aria-labelledby="fuentes">
-                  <CabeceraGrupo id="fuentes" extra={dos(datos.fuenteIds.length)}>Fuentes</CabeceraGrupo>
+                  <CabeceraGrupo id="fuentes">Fuentes</CabeceraGrupo>
                   <ListaFuentes ids={datos.fuenteIds} />
                 </section>
               )}
@@ -128,11 +127,11 @@ function Tema({ d }) {
       )}
       {d.pasos?.length > 0 && <Pasos pasos={d.pasos} />}
       {d.desarrollo?.length > 0 && (
-        <section aria-labelledby="desarrollo">
-          <CabeceraGrupo id="desarrollo">En detalle</CabeceraGrupo>
-          {d.desarrollo.map((b, i) => b.edades ? (
-            <div key={i} className="rejilla" style={{ '--cols': b.edades.length }}>
-              {b.edades.map((e) => <div key={e.titulo} className="celda apartado"><h3 className="h4">{e.titulo}</h3><p className="peq">{e.texto}</p></div>)}
+        <section aria-labelledby="desarrollo" className="desarrollo">
+          <CabeceraGrupo id="desarrollo">{d.desarrollo.find((b) => b.cabecera)?.cabecera || 'En detalle'}</CabeceraGrupo>
+          {d.desarrollo.filter((b) => !b.cabecera).map((b, i) => b.edades ? (
+            <div key={i} className="bloques-texto">
+              {b.edades.map((e) => <div key={e.titulo} className="bloque-texto"><h3 className="h3">{e.titulo}</h3><p className="cuerpo">{e.texto}</p></div>)}
             </div>
           ) : (
             <div key={i} className="bloque-texto"><h3 className="h3">{b.titulo}</h3><p className="cuerpo">{b.texto}</p></div>
@@ -189,54 +188,53 @@ function Pasos({ pasos }) {
 function Historia({ c, d }) {
   const store = useDatos()
   const audio = c.formato_id === 'audio' || c.formato_id === 'texto-audio'
+  const otras = store.contenidos.filter((x) => x.tipo === 'historia' && x.id !== c.id)
+    .sort((a, b) => Number(b.perspectivas.some((p) => c.perspectivas.includes(p))) - Number(a.perspectivas.some((p) => c.perspectivas.includes(p))))
+    .slice(0, 3)
   return (
     <>
+      {d.portada && <Portada alta />}
+      {audio && (
+        <button type="button" className="reproductor" aria-disabled="true" aria-describedby="audio-nota" onClick={(e) => e.preventDefault()}>
+          <span className="reproductor__boton" aria-hidden="true"><Play size={16} /></span>
+          <span className="peq-d">Escuchar la historia</span>
+          <span className="reproductor__pista" aria-hidden="true"><i /></span>
+          <span className="etq reproductor__tiempo">{c.tiempo_lectura} min</span>
+          <span id="audio-nota" className="solo-lector">El audio está en preparación. Mientras tanto, puedes leer la historia.</span>
+        </button>
+      )}
       <section aria-labelledby="historia">
-        <div className="persona">
-          <span className="inicial h2" aria-hidden="true">{d.persona?.[0]}</span>
-          <div>
-            <p className="h3">{d.persona}</p>
-            <p className="peq">{d.contexto} · {store.perspectiva[d.perspectiva_narradora_id]?.nombre}</p>
-          </div>
-          <p className="nota persona__nota">{d.anonimizada ? 'Nombre cambiado' : 'Con su nombre'}{d.consentimiento ? ' · publicada con su consentimiento' : ''}</p>
-        </div>
-        {d.portada && <Portada alta />}
-        {audio && (
-          <div className="audio">
-            <button type="button" className="boton-icono boton-icono--lleno" disabled aria-describedby="audio-nota"><Play size={18} aria-hidden="true" /><span className="solo-lector">Escuchar</span></button>
-            <div className="audio__barra" aria-hidden="true"><i /></div>
-            <span className="etq">{c.tiempo_lectura} min</span>
-            <p id="audio-nota" className="nota">El audio está en preparación. Mientras tanto, puedes leer la historia.</p>
-          </div>
-        )}
-        <CabeceraGrupo id="historia">La historia</CabeceraGrupo>
+        <CabeceraGrupo id="historia">El relato</CabeceraGrupo>
         {d.narrativa?.length ? (
-          <ol className="narrativa">
+          <ol className="relato">
             {d.narrativa.map((n, i) => (
-              <li key={i} className="narrativa__item">
-                <span className="etq">{n.cuando}</span>
-                <div><h3 className="h3">{n.titulo}</h3><p className="cuerpo">{n.texto}</p></div>
+              <li key={i} className="momento">
+                <div className="momento__cuando"><span className="etq">{n.cuando}</span><h3 className="h3">{n.titulo}</h3></div>
+                <p className="cuerpo momento__texto">{n.texto}</p>
               </li>
             ))}
           </ol>
         ) : <div className="bloque-texto"><p className="cuerpo">{c.que_es}</p></div>}
         {d.cita && (
           <figure className="cita">
+            <Quote size={24} aria-hidden="true" />
             <blockquote className="h2">{d.cita.texto}</blockquote>
-            <figcaption className="etq">{d.cita.autoria}</figcaption>
+            <figcaption className="peq cita__autoria">{d.cita.autoria}</figcaption>
           </figure>
         )}
       </section>
-      {d.puntos.length > 0 && (
-        <section aria-labelledby="claves">
-          <CabeceraGrupo id="claves">En pocas palabras</CabeceraGrupo>
-          <PuntosClave puntos={d.puntos} columnas={3} />
-        </section>
-      )}
       {d.preguntas?.length > 0 && (
         <section aria-labelledby="preguntas">
-          <CabeceraGrupo id="preguntas">Preguntas</CabeceraGrupo>
+          <CabeceraGrupo id="preguntas">Lo que le ayudó</CabeceraGrupo>
           <Preguntas items={d.preguntas} />
+        </section>
+      )}
+      {otras.length > 0 && (
+        <section aria-labelledby="mas-historias">
+          <CabeceraGrupo id="mas-historias">Más historias</CabeceraGrupo>
+          <div className="rejilla-cards" style={{ '--cols': otras.length }}>
+            {otras.map((x) => <HistoriaCard key={x.id} c={x} abre="ficha" conPortada={false} />)}
+          </div>
         </section>
       )}
     </>

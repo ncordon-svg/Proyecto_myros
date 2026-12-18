@@ -2,25 +2,32 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { ArrowUpRight } from 'lucide-react'
 import { rutaFicha, useDatos, usePagina } from '../estado.jsx'
-import { CabeceraGrupo, Encabezado } from '../componentes/base.jsx'
-import { CardDe, Portada } from '../componentes/cards.jsx'
-import { diaMes, TIPO_NOMBRE } from '../lib/texto.js'
+import { CabeceraGrupo, Destacado, Encabezado, SelectorPerspectiva } from '../componentes/base.jsx'
+import { HistoriaCard, Portada, RecursoCard, TemaCard, TerminoFila } from '../componentes/cards.jsx'
+import { diaMes, dos, TIPO_NOMBRE } from '../lib/texto.js'
 
 export default function Inicio() {
   const store = useDatos()
   usePagina({ contexto: 'inicio' })
-  const [perspectiva, setPerspectiva] = useState('lo-vivo-yo')
+  const [perspectiva, setPerspectiva] = useState(null)
   const porFecha = [...store.contenidos].sort((a, b) => b.fecha_publicacion.localeCompare(a.fecha_publicacion))
   const destacada = porFecha.find((c) => c.destacado && c.tipo === 'historia') || porFecha[0]
   const novedades = porFecha.filter((c) => c.nota_novedad && c.id !== destacada.id).slice(0, 4)
 
-  // Recomendado: uno de cada tipo para la perspectiva elegida; si no hay, el recomendado general
-  const recomendados = ['termino', 'tema', 'historia', 'recurso'].map((tipo) => {
+  // Recomendado: uno de cada tipo; con perspectiva elegida, el que mejor le encaja
+  const elegir = (tipo) => {
     const delTipo = store.contenidos.filter((c) => c.tipo === tipo)
-    return delTipo.find((c) => c.perspectivas.includes(perspectiva) && c.recomendado)
-      || delTipo.find((c) => c.perspectivas.includes(perspectiva))
-      || delTipo.find((c) => c.recomendado) || delTipo[0]
-  }).filter(Boolean)
+    if (perspectiva) {
+      return delTipo.find((c) => c.perspectivas.includes(perspectiva) && c.recomendado)
+        || delTipo.find((c) => c.perspectivas.includes(perspectiva))
+        || delTipo.find((c) => c.recomendado) || delTipo[0]
+    }
+    return delTipo.find((c) => c.recomendado) || delTipo[0]
+  }
+  const [tema, historia, recurso, termino] = ['tema', 'historia', 'recurso', 'termino'].map(elegir)
+  const publicados = store.aspectos.filter((a) => a.estado === 'publicado')
+  const enPreparacion = store.aspectos.filter((a) => a.estado !== 'publicado')
+  const numero = (a) => dos(store.aspectos.indexOf(a) + 1)
 
   return (
     <>
@@ -29,14 +36,14 @@ export default function Inicio() {
 
       <section aria-labelledby="t-secciones">
         <CabeceraGrupo id="t-secciones">Secciones</CabeceraGrupo>
-        <ul className="rejilla secciones" style={{ '--cols': 4 }}>
+        <ul className="secciones">
           {store.secciones.map((s) => {
             const n = store.contenidos.filter((c) => c.seccion_id === s.id).length
             return (
-              <li key={s.id} className="celda" data-tema={s.color}>
+              <li key={s.id} data-tema={s.color}>
                 <Link to={`/${s.slug}`} className="tesela">
-                  <span className="peq">{s.nombre}</span>
-                  <span className="h2 tesela__n">{n}<span className="solo-lector"> {n === 1 ? 'contenido' : 'contenidos'}</span></span>
+                  <span className="peq tesela__sec">{s.nombre}</span>
+                  <span className="h2">{n}<span className="solo-lector"> {n === 1 ? 'contenido' : 'contenidos'}</span></span>
                   <span className="peq tesela__sec">{s.descripcion_breve}</span>
                 </Link>
               </li>
@@ -49,23 +56,19 @@ export default function Inicio() {
         <CabeceraGrupo id="novedades">Novedades</CabeceraGrupo>
         <div className="novedades">
           <article className="novedades__destacada" data-tema={destacada.seccion.color}>
-            <Portada alta />
-            <div className="novedades__texto">
-              <p className="etq">{TIPO_NOMBRE[destacada.tipo]} nueva · {diaMes(destacada.fecha_publicacion)}</p>
-              <h3 className="h2">{destacada.titulo}</h3>
-              <p className="cuerpo">{destacada.que_es}</p>
-              <div className="novedades__pie">
-                <Link to={rutaFicha(destacada)} className="boton">Leer la {TIPO_NOMBRE[destacada.tipo].toLowerCase()}</Link>
-                <span className="etq">{destacada.tiempo_lectura} min · {store.perspectiva[destacada.perspectivas[0]]?.nombre}</span>
-              </div>
-            </div>
+            <Portada cuadricula />
+            <Destacado
+              etiqueta={`${TIPO_NOMBRE[destacada.tipo]} nueva · ${diaMes(destacada.fecha_publicacion)}`}
+              titulo={destacada.titulo} texto={destacada.que_es} nivel={3}
+              accion={<Link to={rutaFicha(destacada)} className="boton">Leer la {TIPO_NOMBRE[destacada.tipo].toLowerCase()}</Link>}
+              nota={`${destacada.tiempo_lectura} min · ${store.perspectiva[destacada.perspectivas[0]]?.nombre || ''}`} />
           </article>
           <ul className="novedades__lista">
             {novedades.map((c) => (
               <li key={c.id} className="novedad">
-                <span className="etq">{diaMes(c.fecha_publicacion)}</span>
-                <div>
-                  <span className="nota-d novedad__seccion" data-tema={c.seccion.color}><i className="cuadro" aria-hidden="true" />{c.seccion.nombre}</span>
+                <span className="etq novedad__fecha">{diaMes(c.fecha_publicacion)}</span>
+                <div className="novedad__cuerpo">
+                  <span className="nota-d seccion-color" data-tema={c.seccion.color}><i className="cuadro" aria-hidden="true" />{c.seccion.nombre}</span>
                   <Link to={rutaFicha(c)} className="h3 novedad__titulo card__accion">{c.titulo}</Link>
                   <p className="peq">{c.nota_novedad}</p>
                 </div>
@@ -77,46 +80,53 @@ export default function Inicio() {
       </section>
 
       <section aria-labelledby="t-recomendado">
-        <CabeceraGrupo id="t-recomendado">Recomendado para ti</CabeceraGrupo>
-        <div className="perspectivas" role="radiogroup" aria-label="¿Desde dónde llegas?">
-          {store.perspectivas.map((p) => (
-            <label key={p.id} className={`perspectiva${perspectiva === p.id ? ' es-activa' : ''}`}>
-              <input type="radio" name="perspectiva" value={p.id} checked={perspectiva === p.id} onChange={() => setPerspectiva(p.id)} className="solo-lector" />
-              <span className="peq-d">{p.nombre}</span>
-              <span className="nota">{p.descripcion}</span>
-            </label>
-          ))}
-        </div>
-        <div className="rejilla cards" style={{ '--cols': 2 }} aria-live="polite">
-          {recomendados.map((c) => <div key={c.id} className="celda"><CardDe c={c} abre="ficha" /></div>)}
+        <CabeceraGrupo id="t-recomendado">Recomendado para empezar</CabeceraGrupo>
+        <SelectorPerspectiva valor={perspectiva} onCambio={setPerspectiva} />
+        <div className="recomendado" aria-live="polite">
+          <div className="recomendado__cards">
+            {tema && <TemaCard c={tema} abre="ficha" transparente />}
+            {historia && <HistoriaCard c={historia} abre="ficha" transparente conPortada={false} />}
+            {recurso && <RecursoCard c={recurso} abre="ficha" transparente />}
+          </div>
+          {termino && <TerminoFila c={termino} abre="ficha" transparente />}
         </div>
       </section>
 
       <section aria-labelledby="t-aspectos">
         <CabeceraGrupo id="t-aspectos">Explora por aspecto</CabeceraGrupo>
-        <ul className="rejilla aspectos" style={{ '--cols': 2 }}>
-          {store.aspectos.map((a, i) => {
-            const publicado = a.estado === 'publicado'
-            const contenido = (
-              <>
-                <span className="etq">{String(i + 1).padStart(2, '0')}</span>
-                <span className="aspecto__texto">
-                  <span className="h3">{a.nombre}</span>
-                  <span className="peq">{a.descripcion_breve}</span>
+        <ul className="aspectos aspectos--publicados">
+          {publicados.map((a) => (
+            <li key={a.id}>
+              <Link to={`/aspectos/${a.id}`} className="aspecto">
+                <span className="aspecto__cifra">
+                  <span className="etq aspecto__num"><span>{numero(a)}</span><span className="aspecto__total">/ {dos(store.aspectos.length)}</span></span>
+                  <span className="peq aspecto__ir" aria-hidden="true">→</span>
                 </span>
-                {publicado ? <ArrowUpRight size={16} aria-hidden="true" /> : <span className="etiqueta">En preparación</span>}
-              </>
-            )
-            return (
-              <li key={a.id} className="celda">
-                {publicado
-                  ? <Link to={`/aspectos/${a.id}`} className="aspecto">{contenido}</Link>
-                  : <div className="aspecto aspecto--borrador" aria-disabled="true">{contenido}</div>}
-              </li>
-            )
-          })}
+                <span className="aspecto__cuerpo">
+                  <span className="h3">{a.nombre}</span>
+                  <span className="peq aspecto__texto">{a.descripcion_breve}</span>
+                </span>
+                <span className="etq aspecto__pie">{resumenAspecto(store, a)}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <ul className="aspectos aspectos--preparacion">
+          {enPreparacion.map((a) => (
+            <li key={a.id} className="aspecto aspecto--borrador" aria-disabled="true">
+              <span className="aspecto__cifra"><span className="etq aspecto__num">{numero(a)}</span></span>
+              <span className="aspecto__cuerpo"><span className="peq-d">{a.nombre}</span></span>
+              <span className="etq aspecto__pie">En preparación</span>
+            </li>
+          ))}
         </ul>
       </section>
     </>
   )
+}
+
+function resumenAspecto(store, a) {
+  const puntos = store.loEsencial[a.id]?.puntos?.length || 0
+  const n = store.contenidos.filter((c) => c.aspectos.includes(a.id)).length
+  return [puntos && `${puntos} puntos clave`, `${n} ${n === 1 ? 'contenido' : 'contenidos'}`].filter(Boolean).join(' · ')
 }

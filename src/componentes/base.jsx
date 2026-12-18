@@ -1,12 +1,13 @@
 import { useId, useState } from 'react'
 import { Link } from 'react-router'
-import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, X } from 'lucide-react'
+import { ArrowUpRight, ChevronDown, X } from 'lucide-react'
 import { rutaFicha, useDatos } from '../estado.jsx'
 import { dos, fecha, RELACION, TIPO_NOMBRE } from '../lib/texto.js'
 
+// Estructura/Encabezado de página; en las fichas lleva debajo la fila de meta
 export function Encabezado({ titulo, entradilla, meta, inicio }) {
   return (
-    <header className={`encabezado${inicio ? ' encabezado--inicio' : ''}`}>
+    <header className={`encabezado${inicio ? ' encabezado--inicio' : ''}${meta ? ' encabezado--meta' : ''}`}>
       <div className="encabezado__texto">
         <h1 className="h1">{titulo}</h1>
         {entradilla && <p className="cuerpo encabezado__entradilla">{entradilla}</p>}
@@ -16,13 +17,46 @@ export function Encabezado({ titulo, entradilla, meta, inicio }) {
   )
 }
 
+// Bloque destacado (Novedades, Historia destacada, Empieza por aquí, Ayuda)
+export function Destacado({ etiqueta, titulo, texto, accion, nota, nivel = 2, className = '' }) {
+  const H = `h${nivel}`
+  return (
+    <div className={`destacado ${className}`}>
+      <p className="etq destacado__etq">{etiqueta}</p>
+      <H className="h2">{titulo}</H>
+      {texto && <p className="cuerpo destacado__texto">{texto}</p>}
+      <div className="destacado__pie">
+        {accion}
+        {nota && <span className="etq destacado__etq">{nota}</span>}
+      </div>
+    </div>
+  )
+}
+
+// Entidad/Perspectiva · Selector: «Ver como» y las cuatro perspectivas; se puede desmarcar
+export function SelectorPerspectiva({ valor, onCambio }) {
+  const store = useDatos()
+  return (
+    <div className="selector-perspectiva" role="group" aria-label="Ver como (opcional)">
+      <p className="selector-perspectiva__pregunta" aria-hidden="true"><span className="etq">Ver como</span><span className="nota">Opcional</span></p>
+      {store.perspectivas.map((p) => (
+        <button key={p.id} type="button" className={`perspectiva${valor === p.id ? ' es-activa' : ''}`} aria-pressed={valor === p.id}
+          onClick={() => onCambio(valor === p.id ? null : p.id)}>
+          <span className="peq-d">{p.nombre}</span>
+          <span className="peq perspectiva__texto">{p.descripcion}</span>
+        </button>
+      ))}
+    </div>
+  )
+}
+
 // Estructura/Cabecera de grupo: Tono=Fuerte en página, Énfasis en el panel y en las letras
 export function CabeceraGrupo({ children, id, enfasis, compacta, extra, tema, nivel = 2 }) {
   const H = `h${nivel}`
   return (
     <div className={`cab-grupo${enfasis ? ' cab-grupo--enfasis' : ''}${compacta ? ' cab-grupo--compacta' : ''}`} data-tema={tema}>
       <H id={id} className={compacta ? 'h4' : 'h3'}>{children}</H>
-      {extra && <span className="etq">{extra}</span>}
+      {extra && <span className="etq cab-grupo__extra">{extra}</span>}
     </div>
   )
 }
@@ -35,16 +69,14 @@ export const Etiqueta = ({ children, solida, tema }) => (
 export function PuntosClave({ puntos, columnas = 2 }) {
   const store = useDatos()
   return (
-    <ol className="rejilla puntos" style={{ '--cols': columnas }}>
+    <ol className="puntos" style={{ '--cols': columnas }}>
       {puntos.map((p, i) => {
         const destino = p.enlace && store.contenido[p.enlace]
         return (
-          <li key={i} className="celda punto">
-            <span className="etq">{dos(i + 1)}</span>
-            <div>
-              <p className="cuerpo">{p.texto}</p>
-              {destino && <Link className="peq-d punto__enlace" to={rutaFicha(destino)}>↳ {destino.titulo}</Link>}
-            </div>
+          <li key={i} className="punto">
+            <span className="etq punto__n">{dos(i + 1)}</span>
+            <p className="cuerpo">{p.texto}</p>
+            {destino && <Link className="peq-d punto__enlace" to={rutaFicha(destino)}>↳ {destino.titulo}</Link>}
           </li>
         )
       })}
@@ -67,7 +99,7 @@ export function Preguntas({ items, abierta = 0 }) {
                 onClick={() => setAbiertas((s) => { const n = new Set(s); open ? n.delete(i) : n.add(i); return n })}>
                 <span>{q.pregunta}</span>
                 {q.perspectiva && <Etiqueta>{store.perspectiva[q.perspectiva]?.nombre}</Etiqueta>}
-                <ChevronDown aria-hidden="true" className={`pregunta__icono${open ? ' gira' : ''}`} size={20} />
+                <ChevronDown aria-hidden="true" className={`pregunta__icono${open ? ' gira' : ''}`} size={16} />
               </button>
             </h3>
             <div id={`${base}-${i}`} hidden={!open} className="cuerpo pregunta__respuesta">{q.respuesta}</div>
@@ -95,16 +127,16 @@ export function Relaciones({ id, max = 6 }) {
   const lista = relacionesDe(store, id).slice(0, max)
   if (!lista.length) return null
   return (
-    <ul className="rejilla relaciones" style={{ '--cols': 3 }}>
+    <ul className="relaciones">
       {lista.map(({ c, tipo, sale }) => (
-        <li key={`${tipo}-${c.id}`} className="celda relacion">
+        <li key={`${tipo}-${c.id}`} className="relacion" data-tema={c.seccion.color}>
           <Link to={rutaFicha(c)} className="relacion__enlace">
             <span className="relacion__cab">
               <span className="etq">{tipo}</span>
-              {sale ? <ArrowRight size={16} aria-hidden="true" /> : <ArrowLeft size={16} aria-hidden="true" />}
+              <span className="peq" aria-hidden="true">{sale ? '→' : '←'}</span>
             </span>
-            <span className="relacion__destino" data-tema={c.seccion.color}>
-              <span className="nota-d relacion__seccion"><i className="cuadro" aria-hidden="true" />{etiquetaDestino(store, c)}</span>
+            <span className="relacion__destino">
+              <span className="nota-d seccion-color"><i className="cuadro" aria-hidden="true" />{etiquetaDestino(store, c)}</span>
               <span className="peq-d">{c.titulo}</span>
             </span>
           </Link>
@@ -123,16 +155,19 @@ export function ListaFuentes({ ids, compacta }) {
         const org = store.organizaciones[f.organizacion_id]?.nombre
         const contenido = (
           <>
-            <span className="peq-d">{f.titulo}{f.url && <ArrowUpRight size={14} aria-hidden="true" className="fuente__flecha" />}</span>
-            <span className="nota">{[org, f.fecha_consulta && `Consultado ${fecha(f.fecha_consulta)}`].filter(Boolean).join(' · ')}</span>
+            <span className="etq fuente__n">{dos(i + 1)}</span>
+            <span className="fuente__texto">
+              <span className="peq-d">{f.titulo}</span>
+              <span className="nota">{[org, f.fecha_consulta && `Consultado ${fecha(f.fecha_consulta)}`].filter(Boolean).join(' · ')}</span>
+            </span>
+            <span className="fuente__accion" aria-hidden="true"><ArrowUpRight size={16} /></span>
           </>
         )
         return (
-          <li key={f.id} className="fuente">
-            <span className="etq fuente__n">{dos(i + 1)}</span>
+          <li key={f.id}>
             {f.url
-              ? <a className="fuente__texto" href={f.url} target="_blank" rel="noreferrer">{contenido}<span className="solo-lector"> (se abre en otra pestaña)</span></a>
-              : <span className="fuente__texto">{contenido}</span>}
+              ? <a className="fuente" href={f.url} target="_blank" rel="noreferrer">{contenido}<span className="solo-lector"> (se abre en otra pestaña)</span></a>
+              : <div className="fuente">{contenido}</div>}
           </li>
         )
       })}
@@ -198,7 +233,7 @@ export function QuitarEtiqueta({ children, onQuitar, etiqueta }) {
 
 // tabler/layout-sidebar-right-collapse, exportado de Figma (no está en lucide)
 export const IconoCerrarPanel = (props) => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
     <path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6Z" /><path d="M15 4v16" /><path d="m9 10 2 2-2 2" />
   </svg>
 )
