@@ -12,6 +12,9 @@ Diseño: Figma `myros_project`, página Prototipo (1:6). Tarea 05 del máster IA
 - **Contacto**: guarda el mensaje en Supabase (tabla `mensajes`, solo inserción).
 - Estados de carga, error con «Reintentar», lista vacía y versión móvil (menú en cajón y panel a pantalla completa).
 
+## Componentes (Figma Make)
+`componentes-make/` es un proyecto aparte con el catálogo interactivo de las 40 fichas de Patrones: propiedades, variantes, estados e interacciones, en claro y oscuro, para móvil y escritorio. Reutiliza `src/estilos.css`. Se importó a Figma Make como «MYROS · Componentes». Ver `componentes-make/README.md`.
+
 ## Stack
 React 19 + Vite, React Router, supabase-js, lucide-react y Mona Sans. Se publica en Vercel.
 
