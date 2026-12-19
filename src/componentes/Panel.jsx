@@ -147,7 +147,7 @@ function Busqueda() {
         <>
           {recientes.length > 0 && (
             <>
-              <CabeceraGrupo compacta nivel={3}>Búsquedas recientes</CabeceraGrupo>
+              <CabeceraGrupo compacta enfasis nivel={3}>Búsquedas recientes</CabeceraGrupo>
               <ul className="sugerencias">
                 {recientes.map((r) => store.contenido[r.id] && (
                   <li key={r.id}><Sugerencia {...sig()} c={store.contenido[r.id]} texto={r.texto} icono={Clock} /></li>
@@ -156,7 +156,7 @@ function Busqueda() {
               <button type="button" className="enlace-fila nota-d" onClick={() => { setRecientes([]); localStorage.removeItem(RECIENTES) }}>Borrar historial</button>
             </>
           )}
-          <CabeceraGrupo compacta nivel={3}>Lo más buscado</CabeceraGrupo>
+          <CabeceraGrupo compacta enfasis nivel={3}>Lo más buscado</CabeceraGrupo>
           <ul className="sugerencias">
             {masBuscado.map((c) => <li key={c.id}><Sugerencia {...sig()} c={c} icono={c.tipo === 'termino' ? BookOpen : Search} onElegir={guardar} /></li>)}
           </ul>
@@ -164,7 +164,7 @@ function Busqueda() {
       )}
       {nq && resultados.length > 0 && (
         <>
-          <CabeceraGrupo compacta nivel={3} extra={dos(resultados.length)}>Resultados</CabeceraGrupo>
+          <CabeceraGrupo compacta enfasis nivel={3} extra={dos(resultados.length)}>Resultados</CabeceraGrupo>
           <ul className="sugerencias">{resultados.map((c) => <li key={c.id}><Sugerencia {...sig()} c={c} onElegir={guardar} /></li>)}</ul>
         </>
       )}
@@ -184,7 +184,7 @@ function Busqueda() {
               </div>
               {sugerencia && (
                 <>
-                  <CabeceraGrupo compacta nivel={3}>¿Quisiste decir…?</CabeceraGrupo>
+                  <CabeceraGrupo compacta enfasis nivel={3}>¿Quisiste decir…?</CabeceraGrupo>
                   <button type="button" className="sugerencia" onClick={() => setQ(sugerencia.palabra)}>
                     <span className="peq">{sugerencia.palabra}</span><span className="nota-d">{sugerencia.c.seccion.nombre}</span>
                   </button>
@@ -261,7 +261,7 @@ function Filtros({ seccionId }) {
         )}
         {n > 0 && (
           <section className="filtros__activos" aria-labelledby="filtros-activos">
-            <CabeceraGrupo compacta nivel={3} id="filtros-activos" extra={dos(n)}>Filtros activos</CabeceraGrupo>
+            <CabeceraGrupo compacta enfasis nivel={3} id="filtros-activos" extra={dos(n)}>Filtros activos</CabeceraGrupo>
             <div className="etiquetas">
               {Object.entries(pendientes).flatMap(([k, vs]) => vs.map((v) => {
                 const nombre = nombreValor(k, v, store)
@@ -460,7 +460,7 @@ function IndicePagina() {
   }
   return (
     <nav aria-labelledby="en-esta-pagina">
-      <CabeceraGrupo compacta nivel={3} id="en-esta-pagina">En esta página</CabeceraGrupo>
+      <CabeceraGrupo compacta enfasis nivel={3} id="en-esta-pagina">En esta página</CabeceraGrupo>
       <ol className="filas-panel">
         {anclas.map((a, i) => (
           <li key={a.id}><button type="button" className={`fila-panel fila-panel--enlace${actual === a.id ? ' es-actual' : ''}`}
@@ -482,13 +482,13 @@ function PanelRelacionados() {
   const vistos = [...new Map(lista.map((c) => [c.id, c])).values()].slice(0, 4)
   return (
     <section aria-labelledby="panel-relacionados">
-      <CabeceraGrupo compacta nivel={3} id="panel-relacionados">Relacionados</CabeceraGrupo>
+      <CabeceraGrupo compacta enfasis nivel={3} id="panel-relacionados">Relacionados</CabeceraGrupo>
       {vistos.length ? (
         <ul className="filas-panel">
           {vistos.map((c, i) => (
             <li key={c.id}><Link className="fila-panel fila-panel--enlace fila-relacionado" to={rutaFicha(c)}>
               <span className="etq">{dos(i + 1)}</span>
-              <span className="fila-relacionado__textos"><span className="peq-d">{c.titulo}</span><span className="nota">{c.seccion.nombre} · {TIPO_NOMBRE[c.tipo]}</span></span>
+              <span className="fila-relacionado__textos"><span className="peq-d">{c.titulo}</span><span className="nota fila-relacionado__seccion" data-tema={c.seccion.color}><i className="cuadro" aria-hidden="true" />{c.seccion.nombre} · {TIPO_NOMBRE[c.tipo]}</span></span>
               <ArrowRight size={16} aria-hidden="true" />
             </Link></li>
           ))}

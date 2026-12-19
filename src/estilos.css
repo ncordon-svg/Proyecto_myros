@@ -600,3 +600,7 @@ div.fuente .fuente__accion { visibility: hidden; }
 .fila-relacionado { align-items: center; }
 .fila-relacionado__textos { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .fila-relacionado__textos .nota { color: var(--texto-2); }
+
+/* Relacionados de cualquier sección: cada uno con su color */
+.fila-relacionado__seccion { display: inline-flex; align-items: center; }
+.fila-relacionado__seccion .cuadro { width: 8px; height: 8px; margin-right: var(--e1); vertical-align: 0; }

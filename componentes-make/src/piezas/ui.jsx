@@ -581,7 +581,7 @@ export function PanelFiltros({ seccion: seccionId = 'informacion', onAplicar, in
         )}
         {n > 0 && (
           <section className="filtros__activos" aria-label="Filtros activos">
-            <CabeceraGrupo tamano="Panel" mostrarRecuento recuento={dos(n)}>Filtros activos</CabeceraGrupo>
+            <CabeceraGrupo tamano="Panel" tono="Énfasis" mostrarRecuento recuento={dos(n)}>Filtros activos</CabeceraGrupo>
             <div className="etiquetas">
               {activos.map(([k, v]) => <Etiqueta key={k + v} texto={v} estilo="Invertida" mostrarCerrar onCerrar={() => setPend((p) => ({ ...p, [k]: FILTROS[k].unico ? ['Cualquiera'] : p[k].filter((x) => x !== v) }))} />)}
             </div>
@@ -603,7 +603,7 @@ export function PanelIndice({ pagina = 'Tema' }) {
   useEffect(() => setActual(0), [pagina])
   return (
     <nav aria-label="En esta página">
-      <CabeceraGrupo tamano="Panel">En esta página</CabeceraGrupo>
+      <CabeceraGrupo tamano="Panel" tono="Énfasis">En esta página</CabeceraGrupo>
       <ol>{p.anclas.map((a, i) => <li key={a}><Ancla orden={dos(i + 1)} texto={a} actual={actual === i} onClick={() => setActual(i)} /></li>)}</ol>
     </nav>
   )
@@ -611,16 +611,16 @@ export function PanelIndice({ pagina = 'Tema' }) {
 
 // Panel · Relacionados (Patrones 03.15) · Estado: Con relacionados, Sin relacionados
 export function PanelRelacionados({ estado = 'Con relacionados' }) {
-  const lista = estado === 'Con relacionados' ? CONTENIDOS.slice(0, 4) : []
+  const lista = estado === 'Con relacionados' ? ['glosario', 'informacion', 'voces', 'recursos'].map((id) => CONTENIDOS.find((c) => c.seccion === id)).filter(Boolean) : []
   return (
     <section aria-label="Relacionados">
-      <CabeceraGrupo tamano="Panel">Relacionados</CabeceraGrupo>
+      <CabeceraGrupo tamano="Panel" tono="Énfasis">Relacionados</CabeceraGrupo>
       {lista.length ? (
         <ul className="relacionados-panel">
           {lista.map((c, i) => (
             <li key={c.titulo}><a href="#" className="relacionado-panel" onClick={(e) => e.preventDefault()}>
               <span className="nota">{dos(i + 1)}</span>
-              <span className="relacionado-panel__textos"><span className="peq-d">{c.titulo}</span><span className="nota">{[seccion(c.seccion)?.nombre, c.tipo].filter(Boolean).join(' · ')}</span></span>
+              <span className="relacionado-panel__textos"><span className="peq-d">{c.titulo}</span><span className="nota relacionado-panel__seccion" style={variables(seccion(c.seccion)?.tema)}><i className="cuadro" aria-hidden="true" />{seccion(c.seccion)?.nombre}</span></span>
               <ArrowRight size={16} aria-hidden="true" />
             </a></li>
           ))}
