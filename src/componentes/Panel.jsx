@@ -1,13 +1,14 @@
 // Panel derecho (Patrones 03.2): la navegación (pestañas) va en la barra y aquí solo el contenido.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { ArrowRight, ArrowUpRight, BookOpen, ChevronDown, Clock, Info, ListTree, Network, Quote, Search, SlidersHorizontal, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BookOpen, ChevronDown, Clock, ExternalLink, Network, Search, X } from 'lucide-react'
 import { PESTANAS, rutaFicha, useDatos, useDetalle, useUI } from '../estado.jsx'
-import { CabeceraGrupo, Dato, Esqueleto, ErrorCarga, Etiqueta, IconoCerrarPanel, ListaFuentes, QuitarEtiqueta, relacionesDe } from './base.jsx'
-import { escribirFiltros, filtrar, FILTROS, FILTROS_SECCION, leerFiltros, nombreValor, numFiltros, opciones, TIEMPOS } from '../lib/filtros.js'
+import { CabeceraGrupo, Dato, Esqueleto, ErrorCarga, Etiqueta, IconoCerrarPanel, IconoFicha, IconoFiltro, IconoIndice, ListaFuentes, QuitarEtiqueta, relacionesDe } from './base.jsx'
+import { campo, escribirFiltros, filtrar, gruposDe, leerFiltros, nombreCampo, nombreValor, numFiltros, opciones } from '../lib/filtros.js'
 import { distancia, dos, fecha, mesAno, normal, TIPO_NOMBRE } from '../lib/texto.js'
 
-const ICONO_PESTANA = { busqueda: Search, filtros: SlidersHorizontal, info: Info, indice: ListTree, relacionados: Network, fuentes: Quote }
+// Como en Navegación/Panel · Pestañas de Figma
+const ICONO_PESTANA = { busqueda: Search, filtros: IconoFiltro, info: IconoFicha, indice: IconoIndice, relacionados: Network, fuentes: ExternalLink }
 
 export function PestanasPanel() {
   const { pestanas, panel, setPestana } = useUI()
@@ -29,7 +30,7 @@ export function PestanasPanel() {
           <button key={p} ref={(el) => (refs.current[p] = el)} type="button" role="tab" id={`pestana-${p}`} aria-selected={activa}
             aria-controls="panel-contenido" tabIndex={activa ? 0 : -1} title={PESTANAS[p]} aria-label={PESTANAS[p]}
             className={`pestana${activa ? ' es-activa' : ''}`} onClick={() => setPestana(p)} onKeyDown={(e) => mover(e, i)}>
-            <Icono size={16} aria-hidden="true" />
+            <Icono size={16} strokeWidth={1} aria-hidden="true" />
           </button>
         )
       })}
@@ -223,11 +224,11 @@ function Filtros({ seccionId }) {
   const n = numFiltros(pendientes)
   const nAplicados = numFiltros(aplicados)
   // Estado del pie, como la variable panel/estado-pie de Figma: Vacío, Solo aplicados, Con selección o Sin resultados
-  const sinResultados = n > 0 && filtrar(lista, pendientes).length === 0
+  const sinResultados = n > 0 && filtrar(lista, pendientes, store).length === 0
   const estadoPie = sinResultados ? 'sin-resultados' : n > 0 ? 'con-seleccion' : nAplicados > 0 ? 'solo-aplicados' : 'vacio'
 
   const alternar = (k, v) => setPendientes((f) => {
-    if (FILTROS[k].unico) return { ...f, [k]: v ? [v] : [] }
+    if (campo(seccionId, k)?.unico) return { ...f, [k]: v ? [v] : [] }
     const sel = f[k] || []
     return { ...f, [k]: sel.includes(v) ? sel.filter((x) => x !== v) : [...sel, v] }
   })
@@ -242,12 +243,12 @@ function Filtros({ seccionId }) {
   return (
     <div className="filtros" data-pie={estadoPie}>
       <div className="filtros__cuerpo">
-        {FILTROS_SECCION[seccionId].map(([grupo, claves]) => (
-          <section key={grupo} aria-labelledby={`grupo-${grupo}`}>
-            <CabeceraGrupo compacta enfasis nivel={3} id={`grupo-${grupo}`}>{grupo}</CabeceraGrupo>
-            {claves.map((k) => (
-              <FilaFiltro key={k} clave={k} store={store} lista={lista} pendientes={pendientes} abierto={abierto === k}
-                onAbrir={() => setAbierto(abierto === k ? null : k)} onElegir={(v) => alternar(k, v)} />
+        {gruposDe(seccionId).map(([grupo, campos]) => (
+          <section key={grupo} aria-labelledby={`grupo-${normal(grupo).replace(/\s+/g, '-')}`}>
+            <CabeceraGrupo compacta enfasis nivel={3} id={`grupo-${normal(grupo).replace(/\s+/g, '-')}`}>{grupo}</CabeceraGrupo>
+            {campos.map((def) => (
+              <FilaFiltro key={def.clave} def={def} seccionId={seccionId} store={store} lista={lista} pendientes={pendientes} abierto={abierto === def.clave}
+                onAbrir={() => setAbierto(abierto === def.clave ? null : def.clave)} onElegir={(v) => alternar(def.clave, v)} />
             ))}
           </section>
         ))}
@@ -264,8 +265,8 @@ function Filtros({ seccionId }) {
             <CabeceraGrupo compacta enfasis nivel={3} id="filtros-activos" extra={dos(n)}>Filtros activos</CabeceraGrupo>
             <div className="etiquetas">
               {Object.entries(pendientes).flatMap(([k, vs]) => vs.map((v) => {
-                const nombre = nombreValor(k, v, store)
-                return <QuitarEtiqueta key={k + v} invertida etiqueta={nombre} onQuitar={() => alternar(k, FILTROS[k].unico ? null : v)}>{nombre}</QuitarEtiqueta>
+                const nombre = nombreValor(seccionId, k, v, store)
+                return <QuitarEtiqueta key={k + v} invertida etiqueta={nombre} onQuitar={() => alternar(k, campo(seccionId, k)?.unico ? null : v)}>{nombre}</QuitarEtiqueta>
               }))}
             </div>
           </section>
@@ -281,21 +282,22 @@ function Filtros({ seccionId }) {
   )
 }
 
-function FilaFiltro({ clave, store, lista, pendientes, abierto, onAbrir, onElegir }) {
-  const def = FILTROS[clave]
+// Filtro/Desplegable de Figma: nombre (y nº elegidas) en Nota destacada, valor debajo, opciones con su recuento
+function FilaFiltro({ def, seccionId, store, lista, pendientes, abierto, onAbrir, onElegir }) {
+  const clave = def.clave
   const sel = pendientes[clave] || []
-  const ops = opciones(clave, lista, pendientes, store)
-  const nombres = sel.map((v) => nombreValor(clave, v, store))
+  const ops = opciones(def, lista, pendientes, store)
+  const nombres = sel.map((v) => nombreValor(seccionId, clave, v, store))
   const resumen = def.unico ? (nombres[0] || 'Cualquiera') : nombres.length > 2 ? `${nombres.slice(0, 2).join(', ')} +${nombres.length - 2}` : nombres.join(', ')
   const id = `filtro-${clave}`
   return (
     <div className={`fila-filtro${abierto ? ' fila-filtro--abierta' : ''}`}>
       <button type="button" className="fila-filtro__boton" aria-expanded={abierto} aria-controls={id} onClick={onAbrir}>
         <span className="fila-filtro__textos">
-          <span className="nota-d">{def.nombre}{def.opcional && ' (opcional)'}{sel.length > 0 && !def.unico && <span className="etq fila-filtro__n">{sel.length}</span>}</span>
+          <span className="fila-filtro__nombre"><span className="nota-d">{def.nombre}</span>{sel.length > 0 && !def.unico && <span className="etq fila-filtro__n">{sel.length}</span>}</span>
           {resumen && <span className="peq-d">{resumen}</span>}
         </span>
-        <ChevronDown size={18} aria-hidden="true" className={abierto ? 'gira' : ''} />
+        <ChevronDown size={16} strokeWidth={1} aria-hidden="true" className={abierto ? 'gira' : ''} />
       </button>
       <div className="fila-filtro__plegable" inert={!abierto}>
         <fieldset id={id} className="fila-filtro__opciones">
@@ -328,7 +330,7 @@ export function BarraFiltros({ seccionId }) {
       <span className="nota-d barra-filtros__titulo">Filtros <span className="etq">{n}</span></span>
       <div className="etiquetas">
         {Object.entries(f).flatMap(([k, vs]) => vs.map((v) => {
-          const t = `${FILTROS[k].nombre.split(' ')[0]}: ${nombreValor(k, v, store)}`
+          const t = `${nombreCampo(seccionId, k)}: ${nombreValor(seccionId, k, v, store)}`
           return <QuitarEtiqueta key={k + v} etiqueta={t} onQuitar={() => quitar(k, v)}>{t}</QuitarEtiqueta>
         }))}
       </div>
@@ -523,4 +525,3 @@ function PanelFuentes({ c }) {
   )
 }
 
-export { TIEMPOS }

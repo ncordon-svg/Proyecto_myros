@@ -2,12 +2,11 @@
 // Sin filtros, cada sección abre con su bloque propio (como en Figma); con filtros, solo la lista.
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
-import { SlidersHorizontal } from 'lucide-react'
 import { rutaFicha, useDatos, usePagina, useUI } from '../estado.jsx'
-import { CabeceraGrupo, Destacado, Encabezado, ListaSinResultados, Preguntas, SelectorPerspectiva } from '../componentes/base.jsx'
+import { CabeceraGrupo, Destacado, IconoFiltro, Encabezado, ListaSinResultados, Preguntas, SelectorPerspectiva } from '../componentes/base.jsx'
 import { ColumnasHistorias, ListaCards, Portada, TerminoFila } from '../componentes/cards.jsx'
 import { BarraFiltros } from '../componentes/Panel.jsx'
-import { escribirFiltros, filtrar, leerFiltros, numFiltros } from '../lib/filtros.js'
+import { escribirFiltros, filtrar, leerFiltros, numFiltros, slug } from '../lib/filtros.js'
 import { dos, normal, plural } from '../lib/texto.js'
 import NoEncontrada from './NoEncontrada.jsx'
 
@@ -20,7 +19,7 @@ export default function Seccion() {
   const { abrirPanel } = useUI()
   const filtros = s ? leerFiltros(params, s.id) : {}
   const todos = useMemo(() => (s ? store.contenidos.filter((c) => c.seccion_id === s.id) : []), [s, store])
-  const lista = filtrar(todos, filtros)
+  const lista = filtrar(todos, filtros, store)
   if (!s) return <NoEncontrada />
   const n = numFiltros(filtros)
   const limpiar = () => setParams(escribirFiltros(params, {}, s.id))
@@ -35,7 +34,7 @@ export default function Seccion() {
       <Encabezado titulo={s.nombre} entradilla={s.extra?.entradilla} />
       <div className="acciones-listado solo-movil">
         <button type="button" className="boton boton--secundario" onClick={() => abrirPanel('filtros')}>
-          <SlidersHorizontal size={14} aria-hidden="true" /> Filtros{n ? ` (${n})` : ''}
+          <IconoFiltro size={14} /> Filtros{n ? ` (${n})` : ''}
         </button>
       </div>
       <p className="solo-lector" role="status">{plural(lista.length, 'contenido', 'contenidos')}{hayFiltros ? ` de ${todos.length}` : ''}</p>
@@ -205,7 +204,7 @@ function Recursos({ lista, todos, hayFiltros }) {
   const { setDialogo } = useUI()
   const tipos = [...new Set(todos.map((c) => c.recurso?.tipo_recurso).filter(Boolean))]
     .sort((a, b) => (ORDEN_TIPO.indexOf(a) + 1 || 99) - (ORDEN_TIPO.indexOf(b) + 1 || 99))
-  const elegir = (t) => setParams(escribirFiltros(params, { ...leerFiltros(params, 'recursos'), tipo: t ? [t] : [] }, 'recursos'))
+  const elegir = (t) => setParams(escribirFiltros(params, { ...leerFiltros(params, 'recursos'), tipo: t ? [slug(t)] : [] }, 'recursos'))
   return (
     <>
       {!hayFiltros && (

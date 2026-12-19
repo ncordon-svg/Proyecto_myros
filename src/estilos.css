@@ -452,18 +452,19 @@ div.fuente .fuente__accion { visibility: hidden; }
 .filtros { display: flex; flex-direction: column; min-height: 100%; }
 .filtros__cuerpo { flex: 1; }
 .fila-filtro { border-bottom: 1px solid var(--borde); }
-.fila-filtro__boton { width: 100%; display: flex; align-items: center; gap: var(--e2); padding: var(--e3) var(--margen-panel); min-height: 52px; }
+.fila-filtro__boton { width: 100%; display: flex; align-items: center; gap: var(--e2); padding: var(--e2) var(--margen-panel); text-align: left; }
 .fila-filtro__boton:hover { background: var(--sup); }
-.fila-filtro__textos { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fila-filtro__textos { flex: 1; display: flex; flex-direction: column; gap: var(--e1); min-width: 0; }
+.fila-filtro__nombre { display: flex; align-items: center; gap: var(--e2); }
 .fila-filtro__textos .peq-d { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.fila-filtro__n { background: var(--fuerte); color: var(--base); padding: 0 5px; margin-left: var(--e2); }
+.fila-filtro__n { color: var(--texto-2); }
 .fila-filtro__plegable { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 250ms var(--curva); }
 .fila-filtro--abierta .fila-filtro__plegable { grid-template-rows: 1fr; }
 .fila-filtro__plegable > fieldset { min-height: 0; overflow: hidden; }
-.fila-filtro__opciones { background: var(--sup); }
-.fila-filtro--abierta .fila-filtro__opciones { padding-bottom: var(--e2); border-top: 1px solid var(--borde); }
-.opcion { display: flex; align-items: center; gap: var(--e3); padding: var(--e2) var(--margen-panel); cursor: pointer; min-height: 40px; }
-.opcion:hover { background: var(--sup-alfa); }
+/* Opciones (Filtro/Desplegable abierto): margen 8 y filas de 36 como Formulario/Opción de filtro */
+.fila-filtro--abierta .fila-filtro__opciones { padding: var(--e2); }
+.opcion { display: flex; align-items: center; gap: var(--e2); padding: var(--e2) var(--e3); cursor: pointer; min-height: 36px; }
+.opcion:hover { background: var(--sup); }
 .opcion .peq { flex: 1; }
 .opcion .etq { color: var(--texto-2); }
 .opcion input { accent-color: var(--fuerte); width: 16px; height: 16px; margin: 0; }

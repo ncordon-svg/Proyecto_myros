@@ -232,8 +232,21 @@ export function QuitarEtiqueta({ children, onQuitar, etiqueta, invertida }) {
 }
 
 // tabler/layout-sidebar-right-collapse, exportado de Figma (no está en lucide)
+// Iconos de Tabler que usa Figma en la barra y el panel (lucide no los tiene iguales). Trazo 1 = 0,67 px a 16
+const Tabler = ({ size = 16, strokeWidth = 1, children, ...props }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>{children}</svg>
+)
+export const IconoFiltro = (props) => (
+  <Tabler {...props}><path d="M4 4h16v2.172a2 2 0 0 1-.586 1.414L15 12v7l-6 2v-8.5L4.52 7.572A2 2 0 0 1 4 6.227V4Z" /></Tabler>
+)
+export const IconoFicha = (props) => (
+  <Tabler {...props}><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2Z" /><path d="M9 9h1" /><path d="M9 13h6" /><path d="M9 17h6" /></Tabler>
+)
+export const IconoIndice = (props) => (
+  <Tabler {...props}><path d="M9 6h11" /><path d="M12 12h8" /><path d="M15 18h5" /><path d="M5 6v.01" /><path d="M8 12v.01" /><path d="M11 18v.01" /></Tabler>
+)
 export const IconoCerrarPanel = (props) => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
     <path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6Z" /><path d="M15 4v16" /><path d="m9 10 2 2-2 2" />
   </svg>
 )
