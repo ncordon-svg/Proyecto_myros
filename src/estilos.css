@@ -542,7 +542,6 @@ div.fuente .fuente__accion { visibility: hidden; }
 .velo--menu { display: none; }
 
 .pantalla-estado { min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: var(--e3); padding: var(--e5); text-align: center; }
-.aviso-local { padding: var(--e3) var(--margen); color: var(--texto-2); border-top: 1px solid var(--borde); }
 
 .solo-movil { display: none !important; }
 

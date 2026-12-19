@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Route, Routes, useLocation } from 'react-router'
 import { DatosProvider, UIProvider, useDatos, useUI } from './estado.jsx'
-import { modoLocal } from './data/api.js'
 import { Avisos, Barra, Menu } from './componentes/Marco.jsx'
 import { PanelDerecho } from './componentes/Panel.jsx'
 import { EtiquetaRaton } from './componentes/base.jsx'
@@ -69,7 +68,6 @@ function Estructura() {
               <Route path="/:seccion/:id" element={<Ficha />} />
               <Route path="*" element={<NoEncontrada />} />
             </Routes>
-            {modoLocal && <p className="aviso-local nota">Modo de prueba: datos de ejemplo locales, sin Supabase.</p>}
           </main>
           <PanelDerecho />
         </div>
