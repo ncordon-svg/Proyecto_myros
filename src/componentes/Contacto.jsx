@@ -16,7 +16,6 @@ export default function Contacto() {
   const [texto, setTexto] = useState('')
   const [estado, setEstado] = useState('escribir') // escribir | enviando | enviado | error
   const [aviso, setAviso] = useState('')
-  const [local, setLocal] = useState(false)
   const abierto = dialogo === 'contacto'
 
   useEffect(() => {
@@ -37,8 +36,8 @@ export default function Contacto() {
     if (limpio.length < MIN) { setAviso(`Escribe al menos ${MIN} caracteres para que podamos entenderte.`); campo.current?.focus(); return }
     setAviso(''); setEstado('enviando')
     try {
-      const r = await enviarMensaje(limpio, location.pathname)
-      setLocal(r.local); setEstado('enviado')
+      await enviarMensaje(limpio, location.pathname)
+      setEstado('enviado')
     } catch {
       setEstado('error')
     }
@@ -55,7 +54,6 @@ export default function Contacto() {
         <div className="contacto__cuerpo" role="status">
           <p className="contacto__ok"><Check size={18} aria-hidden="true" /><span className="h3">Mensaje enviado</span></p>
           <p className="peq">Gracias. Lo leeremos y, si cambiamos algo, lo verás en la ficha con su fuente.</p>
-          {local && <p className="nota">Modo de prueba: sin Supabase configurado, el mensaje no se ha guardado.</p>}
           <button type="button" className="boton" onClick={cerrar} autoFocus>Cerrar</button>
         </div>
       ) : (
