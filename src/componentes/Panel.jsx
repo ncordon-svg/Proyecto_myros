@@ -4,7 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router'
 import { ArrowRight, ArrowUpRight, BookOpen, ChevronDown, Clock, Info, Quote, Search, SlidersHorizontal, X } from 'lucide-react'
 import { PESTANAS, rutaFicha, useDatos, useDetalle, useUI } from '../estado.jsx'
 import { CabeceraGrupo, Dato, Esqueleto, ErrorCarga, Etiqueta, IconoCerrarPanel, ListaFuentes, QuitarEtiqueta, relacionesDe } from './base.jsx'
-import { escribirFiltros, FILTROS, FILTROS_SECCION, leerFiltros, nombreValor, numFiltros, opciones, TIEMPOS } from '../lib/filtros.js'
+import { escribirFiltros, filtrar, FILTROS, FILTROS_SECCION, leerFiltros, nombreValor, numFiltros, opciones, TIEMPOS } from '../lib/filtros.js'
 import { distancia, dos, fecha, mesAno, normal, TIPO_NOMBRE } from '../lib/texto.js'
 
 const ICONO_PESTANA = { busqueda: Search, filtros: SlidersHorizontal, info: Info, fuentes: Quote }
@@ -219,20 +219,26 @@ function Filtros({ seccionId }) {
   useEffect(() => { setPendientes(leerFiltros(params, seccionId)) }, [clave, seccionId]) // eslint-disable-line react-hooks/exhaustive-deps
   const lista = store.contenidos.filter((c) => c.seccion.id === seccionId)
   const n = numFiltros(pendientes)
+  const nAplicados = numFiltros(aplicados)
+  // Estado del pie, como la variable panel/estado-pie de Figma: Vacío, Solo aplicados, Con selección o Sin resultados
+  const sinResultados = n > 0 && filtrar(lista, pendientes).length === 0
+  const estadoPie = sinResultados ? 'sin-resultados' : n > 0 ? 'con-seleccion' : nAplicados > 0 ? 'solo-aplicados' : 'vacio'
 
   const alternar = (k, v) => setPendientes((f) => {
     if (FILTROS[k].unico) return { ...f, [k]: v ? [v] : [] }
     const sel = f[k] || []
     return { ...f, [k]: sel.includes(v) ? sel.filter((x) => x !== v) : [...sel, v] }
   })
-  const aplicar = () => {
-    const p = escribirFiltros(params, pendientes, seccionId); p.delete('vista')
-    setParams(p)
+  const aplicar = (filtros = pendientes) => {
+    const p = escribirFiltros(params, filtros, seccionId); p.delete('vista')
+    setParams(p); setAbierto(null)
     if (window.matchMedia('(max-width: 1099px)').matches) cerrarPanel()
   }
+  // Limpiar vacía lo elegido y lo aplicado (fix 7 de la máquina de estados)
+  const limpiar = () => { setPendientes({}); aplicar({}) }
 
   return (
-    <div className="filtros">
+    <div className="filtros" data-pie={estadoPie}>
       <div className="filtros__cuerpo">
         {FILTROS_SECCION[seccionId].map(([grupo, claves]) => (
           <section key={grupo} aria-labelledby={`grupo-${grupo}`}>
@@ -244,19 +250,30 @@ function Filtros({ seccionId }) {
           </section>
         ))}
       </div>
-      <section className="filtros__activos" aria-labelledby="filtros-activos">
-        <CabeceraGrupo compacta nivel={3} id="filtros-activos" extra={dos(n)}>Filtros activos</CabeceraGrupo>
-        <div className="etiquetas">
-          {n === 0 && <p className="nota">Ningún filtro elegido.</p>}
-          {Object.entries(pendientes).flatMap(([k, vs]) => vs.map((v) => {
-            const nombre = nombreValor(k, v, store)
-            return <QuitarEtiqueta key={k + v} etiqueta={nombre} onQuitar={() => alternar(k, FILTROS[k].unico ? null : v)}>{nombre}</QuitarEtiqueta>
-          }))}
+      <div className="filtros__pie">
+        {sinResultados && (
+          <div className="filtros__aviso" role="status">
+            <p className="peq-d">Ningún contenido con estos filtros</p>
+            <p className="peq">Quita alguno o límpialos todos para ver más contenidos.</p>
+          </div>
+        )}
+        {n > 0 && (
+          <section className="filtros__activos" aria-labelledby="filtros-activos">
+            <CabeceraGrupo compacta nivel={3} id="filtros-activos" extra={dos(n)}>Filtros activos</CabeceraGrupo>
+            <div className="etiquetas">
+              {Object.entries(pendientes).flatMap(([k, vs]) => vs.map((v) => {
+                const nombre = nombreValor(k, v, store)
+                return <QuitarEtiqueta key={k + v} invertida etiqueta={nombre} onQuitar={() => alternar(k, FILTROS[k].unico ? null : v)}>{nombre}</QuitarEtiqueta>
+              }))}
+            </div>
+          </section>
+        )}
+        <div className="filtros__acciones">
+          <button type="button" className="boton boton--secundario" disabled={n === 0 && nAplicados === 0} onClick={limpiar}>Limpiar</button>
+          <button type="button" className="boton" disabled={sinResultados || (n === 0 && nAplicados === 0)} onClick={() => aplicar()}>
+            {n > 0 ? `Aplicar (${n})` : 'Aplicar'}
+          </button>
         </div>
-      </section>
-      <div className="filtros__acciones">
-        <button type="button" className="boton boton--secundario" onClick={() => setPendientes({})}>Limpiar</button>
-        <button type="button" className="boton" onClick={aplicar}>Aplicar ({n})</button>
       </div>
     </div>
   )
@@ -278,7 +295,7 @@ function FilaFiltro({ clave, store, lista, pendientes, abierto, onAbrir, onElegi
         </span>
         <ChevronDown size={18} aria-hidden="true" className={abierto ? 'gira' : ''} />
       </button>
-      {abierto && (
+      <div className="fila-filtro__plegable" inert={!abierto}>
         <fieldset id={id} className="fila-filtro__opciones">
           <legend className="solo-lector">{def.nombre}</legend>
           {def.unico && (
@@ -291,7 +308,7 @@ function FilaFiltro({ clave, store, lista, pendientes, abierto, onAbrir, onElegi
             </label>
           ))}
         </fieldset>
-      )}
+      </div>
     </div>
   )
 }

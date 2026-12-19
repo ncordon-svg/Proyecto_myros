@@ -223,9 +223,9 @@ export function ListaSinResultados({ onLimpiar }) {
   )
 }
 
-export function QuitarEtiqueta({ children, onQuitar, etiqueta }) {
+export function QuitarEtiqueta({ children, onQuitar, etiqueta, invertida }) {
   return (
-    <button type="button" className="etiqueta etiqueta--solida etiqueta--quitar" onClick={onQuitar} aria-label={`Quitar ${etiqueta}`}>
+    <button type="button" className={`etiqueta etiqueta--quitar ${invertida ? 'etiqueta--invertida' : 'etiqueta--solida'}`} onClick={onQuitar} aria-label={`Quitar ${etiqueta}`}>
       {children}<X size={12} aria-hidden="true" />
     </button>
   )

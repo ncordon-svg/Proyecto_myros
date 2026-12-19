@@ -1,7 +1,7 @@
 // Menú de navegación (izquierda) y barra central (arriba), como en Figma.
 import { useEffect, useRef } from 'react'
 import { Link, NavLink, useLocation, useSearchParams } from 'react-router'
-import { Bell, BookOpen, Folder, House, Info, Mail, Menu as MenuIcon, PanelLeftClose, PanelLeftOpen, PanelRight, Search, Users, X } from 'lucide-react'
+import { Bell, BookOpen, Folder, House, Info, Mail, Menu as MenuIcon, PanelLeftClose, PanelLeftOpen, PanelRight, Search, SlidersHorizontal, Users, X } from 'lucide-react'
 import { useDatos, useUI } from '../estado.jsx'
 import { COMUNES } from '../lib/filtros.js'
 import { diaMes, dos } from '../lib/texto.js'
@@ -90,9 +90,17 @@ export function Barra() {
         </button>
         <Migas />
         <div className="barra__acciones">
-          <button type="button" className="boton-icono boton-icono--claro" aria-label="Buscar" onClick={() => abrirPanel('busqueda')}>
-            <Search size={16} aria-hidden="true" />
-          </button>
+          {/* Con el panel abierto estas acciones ya están en sus pestañas */}
+          {!panel.abierto && pagina.contexto === 'listado' && (
+            <button type="button" className="boton-icono boton-icono--claro" aria-label="Filtrar" onClick={() => abrirPanel('filtros')}>
+              <SlidersHorizontal size={16} aria-hidden="true" />
+            </button>
+          )}
+          {!panel.abierto && (
+            <button type="button" className="boton-icono boton-icono--claro" aria-label="Buscar" onClick={() => abrirPanel('busqueda')}>
+              <Search size={16} aria-hidden="true" />
+            </button>
+          )}
           <button type="button" className="boton-icono boton-icono--claro" aria-label="Avisos" aria-expanded={dialogo === 'avisos'} aria-controls="avisos"
             onClick={() => setDialogo(dialogo === 'avisos' ? null : 'avisos')}>
             <Bell size={16} aria-hidden="true" />
@@ -106,14 +114,15 @@ export function Barra() {
           </div>
         )}
       </div>
-      {panel.abierto && (
-        <div className="barra__zona">
+      {/* Siempre montada para que su anchura acompañe a la del panel al abrir y cerrar */}
+      <div className={`barra__zona${panel.abierto ? ' barra__zona--abierta' : ''}`} inert={!panel.abierto}>
+        <div className="barra__zona-dentro">
           <PestanasPanel />
           <button type="button" className="boton-icono boton-icono--claro" aria-label="Cerrar el panel" onClick={cerrarPanel}>
             <IconoCerrarPanel />
           </button>
         </div>
-      )}
+      </div>
     </div>
   )
 }

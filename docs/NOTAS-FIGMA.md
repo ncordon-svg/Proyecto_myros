@@ -32,3 +32,11 @@ El servidor de pruebas se arranca desde la terminal: macOS no deja al panel del 
 
 ## Falta
 Supabase (proyecto, schema.sql y seed.sql, URL y clave anon), repositorio en GitHub y despliegue en Vercel con las dos variables; después, probar la URL publicada en otra sesión del navegador y el envío de Contacto.
+
+## 19/12/2026 · Filtros, pie y panel (cambios de Figma)
+
+- Pie de filtros con los estados de `panel/estado-pie`: Vacío, Solo aplicados, Con selección y Sin resultados (aviso y Aplicar desactivado). Sin la sección «Filtros aplicados»: lo aplicado se ve en la barra sobre el listado.
+- Etiquetas de «Filtros activos» en tema invertido; Aplicar en el oscuro y Limpiar con texto y borde oscuros. Limpiar vacía lo elegido y lo aplicado; ambos se desactivan si no hay nada.
+- Un solo desplegable abierto, con apertura animada (grid-template-rows, 250 ms).
+- El panel derecho desplaza el contenido en escritorio (≥ 1100 px); la zona de pestañas de la barra crece con él (300 ms). Con el panel abierto la barra oculta Buscar y Filtrar, que ya son pestañas. En listados hay un botón Filtrar en la barra.
+- La plantilla de Figma de 18 campos × 12 opciones no se ha pasado: la app solo filtra por campos que existen en los datos.
