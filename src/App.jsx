@@ -4,6 +4,7 @@ import { DatosProvider, UIProvider, useDatos, useUI } from './estado.jsx'
 import { modoLocal } from './data/api.js'
 import { Avisos, Barra, Menu } from './componentes/Marco.jsx'
 import { PanelDerecho } from './componentes/Panel.jsx'
+import { EtiquetaRaton } from './componentes/base.jsx'
 import Contacto from './componentes/Contacto.jsx'
 import { ErrorCarga } from './componentes/base.jsx'
 import Inicio from './paginas/Inicio.jsx'
@@ -75,6 +76,7 @@ function Estructura() {
       </div>
       <Avisos />
       <Contacto />
+      <EtiquetaRaton />
     </div>
   )
 }

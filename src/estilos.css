@@ -151,6 +151,8 @@ main:focus, [tabindex='-1']:focus { outline: none; box-shadow: none; }
 
 .etiqueta { display: inline-flex; align-items: center; gap: var(--e1); padding: var(--e1) var(--e2); border: 1px solid var(--fuerte); font-size: 12px; line-height: 16px; font-weight: 500; white-space: nowrap; }
 .etiqueta--solida { background: var(--enf); color: var(--base); border-color: var(--enf); }
+/* Etiqueta que sigue al ratón con el nombre del botón */
+.tip { position: fixed; z-index: 100; pointer-events: none; padding: 2px var(--e2); background: var(--fuerte); color: var(--base); font-size: 12px; line-height: 16px; font-weight: 500; white-space: nowrap; }
 .etiqueta--boton:hover { background: var(--sup); }
 .etiqueta--boton.etiqueta--solida:hover, .etiqueta--quitar:hover { background: var(--fuerte); border-color: var(--fuerte); }
 .etiqueta--invertida { background: var(--base); color: var(--fuerte); border-color: var(--base); }
@@ -432,8 +434,9 @@ div.fuente .fuente__accion { visibility: hidden; }
 .mensaje .peq { color: var(--texto-2); }
 .busqueda { display: flex; flex-direction: column; }
 .campo-busqueda { display: flex; align-items: center; gap: var(--e2); padding: 0 var(--margen-panel); height: 52px; border-bottom: 1px solid var(--borde); }
-.campo-busqueda:focus-within { box-shadow: inset 0 0 0 2px var(--fuerte); }
 .campo-busqueda input { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; height: 100%; }
+/* Sin estado de foco en el buscador (pedido por el usuario): el cursor de texto ya indica dónde se escribe */
+.campo-busqueda input:focus, .campo-busqueda input:focus-visible { outline: none; box-shadow: none; }
 .campo-busqueda input::placeholder { color: var(--texto-2); }
 .campo-busqueda input::-webkit-search-cancel-button { display: none; }
 .campo-busqueda .boton-icono { width: 32px; height: 32px; }
@@ -476,7 +479,10 @@ div.fuente .fuente__accion { visibility: hidden; }
 .filtros__acciones { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--borde); background: var(--base); }
 .filtros__acciones .boton { min-height: 44px; border: 0; }
 .filtros__acciones .boton--secundario { background: var(--base); }
-.filtros__acciones .boton:disabled { opacity: 1; background: var(--sup); color: var(--texto-2); box-shadow: none; }
+/* Estado Vacío del Pie (Figma): botones sin fondo sobre el pie y Limpiar con borde derecho oscuro */
+.filtros__acciones .boton:disabled { opacity: 1; background: transparent; color: color-mix(in srgb, var(--base) 45%, transparent); box-shadow: none; }
+.filtros__acciones .boton--secundario:disabled { border-right: 1px solid var(--fuerte); }
+.filtros[data-pie='vacio'] .filtros__acciones { background: var(--enf); }
 
 .vista-previa { display: flex; flex-direction: column; min-height: 100%; }
 .vista-previa__cab { padding: var(--e4) var(--margen-panel); display: flex; flex-direction: column; gap: var(--e2); border-bottom: 1px solid var(--borde); }

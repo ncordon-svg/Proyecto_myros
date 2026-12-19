@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { Link } from 'react-router'
 import { ArrowUpRight, ChevronDown, X } from 'lucide-react'
 import { rutaFicha, useDatos } from '../estado.jsx'
@@ -259,4 +259,38 @@ export function Medidor({ minutos }) {
       {[1, 2, 3].map((i) => <i key={i} className={i <= n ? 'lleno' : ''} />)}
     </span>
   )
+}
+
+// Etiqueta que sigue al ratón con el nombre del botón (aria-label o title). Solo con ratón: en táctil no hay hover.
+export function EtiquetaRaton() {
+  const [tip, setTip] = useState(null)
+  useEffect(() => {
+    let actual = null
+    const nombre = (el) => el.getAttribute('aria-label') || el.dataset.tip || ''
+    const mover = (e) => {
+      if (e.pointerType && e.pointerType !== 'mouse') return
+      const el = e.target.closest?.('button, a, [role="tab"]')
+      if (el !== actual) {
+        actual = el
+        // El title nativo saldría además de esta etiqueta: se guarda aparte
+        if (el?.title) { el.dataset.tip = el.title; el.removeAttribute('title') }
+      }
+      const texto = el && !el.disabled ? nombre(el) : ''
+      if (!texto) { setTip(null); return }
+      const x = Math.min(e.clientX + 12, window.innerWidth - texto.length * 7 - 24)
+      const y = e.clientY + 20 > window.innerHeight - 24 ? e.clientY - 28 : e.clientY + 20
+      setTip({ texto, x, y })
+    }
+    const salir = () => { actual = null; setTip(null) }
+    window.addEventListener('pointermove', mover, { passive: true })
+    window.addEventListener('pointerdown', salir)
+    document.documentElement.addEventListener('pointerleave', salir)
+    return () => {
+      window.removeEventListener('pointermove', mover)
+      window.removeEventListener('pointerdown', salir)
+      document.documentElement.removeEventListener('pointerleave', salir)
+    }
+  }, [])
+  if (!tip) return null
+  return <span className="tip" role="presentation" aria-hidden="true" style={{ left: tip.x, top: tip.y }}>{tip.texto}</span>
 }

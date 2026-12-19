@@ -4,7 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router'
 import { ArrowRight, ArrowUpRight, BookOpen, ChevronDown, Clock, ExternalLink, Network, Search, X } from 'lucide-react'
 import { PESTANAS, rutaFicha, useDatos, useDetalle, useUI } from '../estado.jsx'
 import { CabeceraGrupo, Dato, Esqueleto, ErrorCarga, Etiqueta, IconoCerrarPanel, IconoFicha, IconoFiltro, IconoIndice, ListaFuentes, QuitarEtiqueta, relacionesDe } from './base.jsx'
-import { campo, escribirFiltros, filtrar, gruposDe, leerFiltros, nombreCampo, nombreValor, numFiltros, opciones } from '../lib/filtros.js'
+import { campo, datosFiltro, escribirFiltros, filtrar, gruposDe, leerFiltros, nombreCampo, nombreValor, numFiltros, opciones } from '../lib/filtros.js'
 import { distancia, dos, fecha, mesAno, normal, TIPO_NOMBRE } from '../lib/texto.js'
 
 // Como en Navegación/Panel · Pestañas de Figma
@@ -343,7 +343,6 @@ export function BarraFiltros({ seccionId }) {
 function VistaPrevia({ c }) {
   const store = useDatos()
   const { datos, cargando, error, reintentar } = useDetalle(c)
-  const enlaces = relacionesDe(store, c.id).filter((r) => r.tipo !== 'Enlazado desde').slice(0, 3)
   const titulo = useRef(null)
   useEffect(() => { if (datos) titulo.current?.focus({ preventScroll: true }) }, [datos])
   if (error) return <ErrorCarga onRetry={reintentar} />
@@ -365,53 +364,23 @@ function VistaPrevia({ c }) {
       )}
       <section aria-labelledby="vp-datos">
         <CabeceraGrupo compacta enfasis nivel={3} id="vp-datos">Datos</CabeceraGrupo>
-        <dl className="datos"><DatosDe c={c} datos={datos} store={store} /></dl>
+        <dl className="datos"><DatosFiltro c={c} store={store} /></dl>
       </section>
-      {(enlaces.length > 0 || c.recurso?.url_origen) && (
-        <section aria-labelledby="vp-enlaces">
-          <CabeceraGrupo compacta enfasis nivel={3} id="vp-enlaces">Enlaces</CabeceraGrupo>
-          <ul className="filas-panel">
-            {c.recurso?.url_origen && (
-              <li><a className="fila-panel fila-panel--enlace" href={c.recurso.url_origen} target="_blank" rel="noreferrer">
-                <span className="peq">Web de origen · {store.organizaciones[c.recurso.organizacion_id]?.nombre}</span><ArrowUpRight size={16} aria-hidden="true" />
-                <span className="solo-lector"> (se abre en otra pestaña)</span>
-              </a></li>
-            )}
-            {enlaces.map(({ c: d }) => (
-              <li key={d.id}><Link className="fila-panel fila-panel--enlace" to={rutaFicha(d)}><span className="peq">{d.titulo}</span><ArrowRight size={16} aria-hidden="true" /></Link></li>
-            ))}
-          </ul>
-        </section>
-      )}
+      {/* Sin «Enlaces»: los relacionados y la web de origen ya están en la ficha */}
       <Link to={rutaFicha(c)} className="boton boton--ancho boton--alto">Abrir ficha completa <ArrowRight size={14} aria-hidden="true" /></Link>
     </div>
   )
 }
 
-function DatosDe({ c, datos, store }) {
-  const aspectos = (
-    <Dato k="Aspectos"><span className="etiquetas">{c.aspectos.map((a) => <Etiqueta key={a}>{store.aspecto[a]?.nombre}</Etiqueta>)}</span></Dato>
-  )
-  const perspectivas = c.perspectivas.length ? c.perspectivas.map((p) => store.perspectiva[p]?.nombre).join(' · ') : 'Todas'
-  const ambito = c.ambito ? (c.ambito.id === 'espana' ? 'Estatal · España' : c.ambito.nombre) : '—'
-  if (c.tipo === 'termino') return <>
-    <Dato k="Variantes">{datos.variantes?.length ? datos.variantes.join(', ') : '—'}</Dato>
-    <Dato k="Formato">{c.formato?.nombre}</Dato><Dato k="Revisado">{mesAno(c.fecha_revision)}</Dato>{aspectos}
-  </>
-  if (c.tipo === 'historia') return <>
-    <Dato k="Situación">{datos.contexto}</Dato><Dato k="Formato">{c.formato?.nombre}</Dato>
-    <Dato k="Tiempo">{c.tiempo_lectura} min</Dato><Dato k="Perspectiva">{store.perspectiva[datos.perspectiva_narradora_id]?.nombre}</Dato>
-    <Dato k="Publicación">{datos.anonimizada ? 'Seudónimo' : 'Con nombre'}{datos.consentimiento ? ', con consentimiento' : ''}</Dato>{aspectos}
-  </>
-  if (c.tipo === 'recurso') return <>
-    <Dato k="Tipo">{datos.tipo_recurso}</Dato><Dato k="Organización">{store.organizaciones[datos.organizacion_id]?.nombre}</Dato>
-    <Dato k="Ámbito">{ambito}</Dato><Dato k="Formato">{datos.modalidad || c.formato?.nombre}</Dato>
-    <Dato k="Para">{datos.publico || '—'}</Dato><Dato k="Comprobado">{mesAno(datos.fecha_ultima_comprobacion)}</Dato>{aspectos}
-  </>
-  return <>
-    <Dato k="Ámbito">{ambito}</Dato><Dato k="Formato">{c.formato?.nombre}</Dato><Dato k="Tiempo de lectura">{c.tiempo_lectura} min</Dato>
-    <Dato k="Perspectivas">{perspectivas}</Dato><Dato k="Revisado">{mesAno(c.fecha_revision)}</Dato>{aspectos}
-  </>
+// Datos de la card: los campos de filtro de su sección, en el orden de Figma
+function DatosFiltro({ c, store }) {
+  return datosFiltro(c, store).map(({ campo: def, textos }) => (
+    <Dato key={def.clave} k={def.nombre}>
+      {def.clave === 'aspecto'
+        ? <span className="etiquetas">{textos.map((t) => <Etiqueta key={t}>{t}</Etiqueta>)}</span>
+        : textos.join(' · ') || '—'}
+    </Dato>
+  ))
 }
 
 // Información de la página (fichas y aspectos) ------------------------------------
@@ -426,7 +395,7 @@ function InfoPagina() {
         <CabeceraGrupo compacta enfasis nivel={3} id="info-datos">Datos</CabeceraGrupo>
         <dl className="datos">
           {c && <><Dato k="Actualizado">{fecha(c.fecha_revision)}</Dato><Dato k="Revisado por">Colectivo MYROS</Dato>
-            <Dato k="Ámbito">{c.ambito ? (c.ambito.id === 'espana' ? 'Estatal' : c.ambito.nombre) : '—'}</Dato></>}
+            <DatosFiltro c={c} store={store} /></>}
           {le && <><Dato k="Revisado">{mesAno(le.fecha_revision)}</Dato><Dato k="Revisado por">{le.revisado_por}</Dato>
             <Dato k="Fuentes">{le.fuentes.length}</Dato></>}
         </dl>

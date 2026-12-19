@@ -142,3 +142,12 @@ export function nombreValor(seccionId, clave, v, store) {
   return def?.opciones.find((t) => idOpcion(def, t, store) === v) ?? v
 }
 export const nombreCampo = (seccionId, clave) => campoTodo(seccionId, clave)?.nombre ?? clave
+
+// Datos de un contenido según los campos de filtro de su sección (pestaña Información del panel)
+export function datosFiltro(c, store) {
+  return camposDe(c.seccion_id).map((def) => {
+    const ids = valoresDe(def, c, store)
+    const textos = ids.map((v) => def.opciones.find((t) => idOpcion(def, t, store) === v) ?? v)
+    return { campo: def, textos: textos.length ? textos : def.clave === 'perspectiva' ? ['Todas'] : [] }
+  })
+}
