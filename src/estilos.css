@@ -567,7 +567,9 @@ div.fuente .fuente__accion { visibility: hidden; }
   .menu--abierto { width: min(var(--menu-abierto), 85vw); }
   .menu .menu__texto, .menu .menu__num, .menu .menu__grupo { opacity: 1; }
   .velo--menu { display: block; }
-  .barra__zona, .barra__zona-cerrada { display: none; }
+  /* En móvil el panel se abre a pantalla completa con su propia cabecera; en la barra solo queda el botón de abrirlo */
+  .barra__zona { display: none; }
+  .barra__zona-cerrada { width: auto; padding: 0; }
   .barra__central { padding-right: var(--e2); }
   .migas li:not(:last-child) { display: none; }
   .migas li + li::before { content: none; }
