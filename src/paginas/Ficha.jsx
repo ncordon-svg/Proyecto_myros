@@ -1,18 +1,19 @@
 // Fichas completas: una plantilla por tipo (término, tema, historia, recurso).
 import { useEffect, useRef, useState } from 'react'
-import { useParams } from 'react-router'
-import { ArrowUpRight, FileText, Play, Quote } from 'lucide-react'
+import { Link, useParams, useSearchParams } from 'react-router'
+import { ArrowUpRight, FileText, Image as IconoImagen, Play, Quote } from 'lucide-react'
 import { useDatos, useDetalle, usePagina } from '../estado.jsx'
-import { CabeceraGrupo, Encabezado, Esqueleto, ErrorCarga, ListaFuentes, Preguntas, PuntosClave, Relaciones, relacionesDe } from '../componentes/base.jsx'
+import { CabeceraGrupo, Encabezado, Esqueleto, ErrorCarga, Preguntas, PuntosClave, Relaciones, relacionesDe } from '../componentes/base.jsx'
 import { HistoriaCard, Portada } from '../componentes/cards.jsx'
 import { dos, mesAno } from '../lib/texto.js'
+import { EXTRA, VERSIONES, versionDe } from '../lib/detalle-extra.js'
 import NoEncontrada from './NoEncontrada.jsx'
 
 const ANCLAS = {
-  termino: [['uso', 'Cómo se usa'], ['comparacion', 'No confundir con'], ['relacionados', 'Para saber más'], ['fuentes', 'Fuentes']],
-  tema: [['lo-esencial', 'Lo esencial'], ['pasos', 'Paso a paso'], ['desarrollo', 'En detalle'], ['preguntas', 'Preguntas frecuentes'], ['relacionados', 'Para saber más'], ['fuentes', 'Fuentes']],
-  historia: [['historia', 'El relato'], ['preguntas', 'Lo que le ayudó'], ['mas-historias', 'Más historias'], ['relacionados', 'Para saber más'], ['fuentes', 'Fuentes']],
-  recurso: [['lo-esencial', 'Lo esencial'], ['a-quien', 'A quién le sirve'], ['alcance', 'Quién lo publica'], ['relacionados', 'Para saber más'], ['fuentes', 'Fuentes']],
+  termino: [['saber', 'Lo que querrás saber'], ['uso', 'Cómo se usa'], ['comparacion', 'No confundir con'], ['medios', ''], ['relacionados', 'Para saber más']],
+  tema: [['saber', 'Lo que querrás saber'], ['lo-esencial', 'Lo esencial'], ['pasos', 'Paso a paso'], ['desarrollo', 'En detalle'], ['preguntas', 'Preguntas frecuentes'], ['medios', ''], ['relacionados', 'Para saber más']],
+  historia: [['saber', 'Lo que querrás saber'], ['historia', 'El relato'], ['preguntas', 'Lo que le ayudó'], ['medios', ''], ['mas-historias', 'Más historias'], ['relacionados', 'Para saber más']],
+  recurso: [['saber', 'Lo que querrás saber'], ['lo-esencial', 'Lo esencial'], ['a-quien', 'A quién le sirve'], ['medios', ''], ['relacionados', 'Para saber más']],
 }
 
 export default function Ficha() {
@@ -21,7 +22,15 @@ export default function Ficha() {
   const c = store.contenido[id]
   const valido = c && c.seccion.slug === seccion
   const { datos, error, reintentar } = useDetalle(valido ? c : null)
+  const [params] = useSearchParams()
+  const version = versionDe(id, params.get('version'))
+  const extra = EXTRA[id] || {}
+  const breve = version === 'breve'
+  const medios = version === 'completa' ? extra.grupos || [] : []
+  const saber = (extra.saber || []).slice(0, breve ? 3 : undefined)
   const hay = (k) => {
+    if (k === 'saber') return saber.length > 0
+    if (breve && ['comparacion', 'desarrollo', 'preguntas', 'a-quien', 'mas-historias'].includes(k)) return false
     if (!datos) return true
     const b = datos.cuerpo || {}
     return ({
@@ -31,7 +40,8 @@ export default function Ficha() {
       historia: datos.narrativa?.length || true,
     }[k] ?? true)
   }
-  const anclas = valido ? ANCLAS[c.tipo].filter(([k]) => hay(k)).map(([k, t]) => ({ id: k, titulo: t })) : []
+  const anclas = valido ? ANCLAS[c.tipo].flatMap(([k, t]) => k === 'medios' ? medios.map((g) => [g.id, g.titulo]) : [[k, t]])
+    .filter(([k]) => k.startsWith('medios') || medios.some((g) => g.id === k) || hay(k)).map(([k, t]) => ({ id: k, titulo: t })) : []
   usePagina({ contexto: 'ficha', seccionId: c?.seccion_id, fichaId: c?.id, titulo: c?.titulo, anclas })
   if (!valido) return <NoEncontrada />
 
@@ -42,24 +52,35 @@ export default function Ficha() {
   return (
     <article data-tema={c.seccion.color} className="pagina-tema ficha">
       <Encabezado titulo={c.titulo} entradilla={c.que_es} meta={meta} />
+      <nav className="versiones" aria-label="Versión de la ficha">
+        <span className="etq">Versión</span>
+        {VERSIONES.map(([k, t]) => (
+          <Link key={k} replace preventScrollReset to={`?version=${k}`} className={`versiones__op${k === version ? ' es-activa' : ''}`} aria-current={k === version ? 'true' : undefined}>{t}</Link>
+        ))}
+      </nav>
+      {version === 'completa' && extra.principal && <Medio m={extra.principal} grande />}
       {error ? <div className="relleno"><ErrorCarga onRetry={reintentar} titulo="No se ha podido cargar esta ficha" /></div>
         : !datos ? <Esqueleto bloques={['Lo esencial', 'Contenido']} />
           : (
             <>
-              {c.tipo === 'termino' && <Termino c={c} d={datos} />}
-              {c.tipo === 'tema' && <Tema c={c} d={datos} />}
-              {c.tipo === 'historia' && <Historia c={c} d={datos} />}
-              {c.tipo === 'recurso' && <Recurso c={c} d={datos} />}
+              {c.tipo === 'recurso' && <DatosRecurso c={c} d={datos} />}
+              {saber.length > 0 && (
+                <section aria-labelledby="saber">
+                  <CabeceraGrupo id="saber">Lo que querrás saber</CabeceraGrupo>
+                  <dl className="rejilla saber" style={{ '--cols': 3 }}>
+                    {saber.map(([q, a]) => <div key={q} className="celda"><dt className="h4">{q}</dt><dd className="peq">{a}</dd></div>)}
+                  </dl>
+                </section>
+              )}
+              {c.tipo === 'termino' && <Termino c={c} d={datos} breve={breve} />}
+              {c.tipo === 'tema' && <Tema c={c} d={datos} breve={breve} />}
+              {c.tipo === 'historia' && <Historia c={c} d={datos} breve={breve} medios={medios} />}
+              {c.tipo === 'recurso' && <Recurso c={c} d={datos} breve={breve} />}
+              {c.tipo !== 'historia' && <GruposMedios grupos={medios} />}
               {relacionesDe(store, c.id).length > 0 && (
                 <section aria-labelledby="relacionados">
                   <CabeceraGrupo id="relacionados">Para saber más</CabeceraGrupo>
                   <Relaciones id={c.id} />
-                </section>
-              )}
-              {datos.fuenteIds.length > 0 && (
-                <section aria-labelledby="fuentes">
-                  <CabeceraGrupo id="fuentes">Fuentes</CabeceraGrupo>
-                  <ListaFuentes ids={datos.fuenteIds} />
                 </section>
               )}
             </>
@@ -68,7 +89,31 @@ export default function Ficha() {
   )
 }
 
-function Termino({ c, d }) {
+// Vídeo o imagen (Figma: Contenido/Medio). Aún sin archivo: se muestra el hueco con su pie.
+function Medio({ m, grande }) {
+  const Ico = m.tipo === 'video' ? Play : IconoImagen
+  return (
+    <figure className={`medio${grande ? ' medio--grande' : ''}`}>
+      <div className="medio__lienzo" role="img" aria-label={`${m.tipo === 'video' ? 'Vídeo' : 'Imagen'}: ${m.titulo}`}>
+        <Ico size={grande ? 48 : 32} strokeWidth={1} aria-hidden="true" />
+      </div>
+      <figcaption className="medio__pie"><span className="peq-d">{m.titulo}</span><span className="etq">{m.detalle}</span></figcaption>
+    </figure>
+  )
+}
+
+function GruposMedios({ grupos }) {
+  return grupos.map((g) => (
+    <section key={g.id} aria-labelledby={g.id}>
+      <CabeceraGrupo id={g.id}>{g.titulo}</CabeceraGrupo>
+      {g.items.length === 1 ? <Medio m={g.items[0]} grande /> : (
+        <div className="medios" style={{ '--cols': g.items.length }}>{g.items.map((m) => <Medio key={m.titulo} m={m} />)}</div>
+      )}
+    </section>
+  ))
+}
+
+function Termino({ c, d, breve }) {
   const b = d.cuerpo || {}
   return (
     <>
@@ -84,14 +129,14 @@ function Termino({ c, d }) {
               ))}
             </div>
           )}
-          {b.apartados?.length > 0 && (
+          {!breve && b.apartados?.length > 0 && (
             <div className="apartados">
               {b.apartados.map((a) => <div key={a.titulo} className="apartado"><h3 className="h3">{a.titulo}</h3><p className="peq">{a.texto}</p></div>)}
             </div>
           )}
         </section>
       )}
-      {b.comparacion?.length > 0 && (
+      {!breve && b.comparacion?.length > 0 && (
         <section aria-labelledby="comparacion">
           <CabeceraGrupo id="comparacion">No confundir con</CabeceraGrupo>
           <ul className="rejilla" style={{ '--cols': b.comparacion.length }}>
@@ -108,7 +153,7 @@ function Termino({ c, d }) {
   )
 }
 
-function Tema({ d }) {
+function Tema({ d, breve }) {
   return (
     <>
       {d.puntos.length > 0 && (
@@ -118,7 +163,7 @@ function Tema({ d }) {
         </section>
       )}
       {d.pasos?.length > 0 && <Pasos pasos={d.pasos} />}
-      {d.desarrollo?.length > 0 && (
+      {!breve && d.desarrollo?.length > 0 && (
         <section aria-labelledby="desarrollo" className="desarrollo">
           <CabeceraGrupo id="desarrollo">{d.desarrollo.find((b) => b.cabecera)?.cabecera || 'En detalle'}</CabeceraGrupo>
           {d.desarrollo.filter((b) => !b.cabecera).map((b, i) => b.edades ? (
@@ -130,7 +175,7 @@ function Tema({ d }) {
           ))}
         </section>
       )}
-      {d.preguntas_frecuentes?.length > 0 && (
+      {!breve && d.preguntas_frecuentes?.length > 0 && (
         <section aria-labelledby="preguntas">
           <CabeceraGrupo id="preguntas">Preguntas frecuentes</CabeceraGrupo>
           <Preguntas items={d.preguntas_frecuentes} />
@@ -177,7 +222,7 @@ function Pasos({ pasos }) {
   )
 }
 
-function Historia({ c, d }) {
+function Historia({ c, d, breve, medios }) {
   const store = useDatos()
   const audio = c.formato_id === 'audio' || c.formato_id === 'texto-audio'
   const otras = store.contenidos.filter((x) => x.tipo === 'historia' && x.id !== c.id)
@@ -185,8 +230,8 @@ function Historia({ c, d }) {
     .slice(0, 3)
   return (
     <>
-      {d.portada && <Portada alta />}
-      {audio && (
+      {medios.length > 0 && d.portada && <Portada alta />}
+      {medios.length > 0 && audio && (
         <button type="button" className="reproductor" aria-disabled="true" aria-describedby="audio-nota" onClick={(e) => e.preventDefault()}>
           <span className="reproductor__boton" aria-hidden="true"><Play size={16} /></span>
           <span className="peq-d">Escuchar la historia</span>
@@ -215,13 +260,15 @@ function Historia({ c, d }) {
           </figure>
         )}
       </section>
-      {d.preguntas?.length > 0 && (
+      <GruposMedios grupos={medios.slice(0, 1)} />
+      {!breve && d.preguntas?.length > 0 && (
         <section aria-labelledby="preguntas">
           <CabeceraGrupo id="preguntas">Lo que le ayudó</CabeceraGrupo>
           <Preguntas items={d.preguntas} />
         </section>
       )}
-      {otras.length > 0 && (
+      <GruposMedios grupos={medios.slice(1)} />
+      {!breve && otras.length > 0 && (
         <section aria-labelledby="mas-historias">
           <CabeceraGrupo id="mas-historias">Más historias</CabeceraGrupo>
           <div className="rejilla-cards" style={{ '--cols': otras.length }}>
@@ -233,10 +280,9 @@ function Historia({ c, d }) {
   )
 }
 
-function Recurso({ c, d }) {
+function DatosRecurso({ c, d }) {
   const store = useDatos()
   const org = store.organizaciones[d.organizacion_id]
-  const b = d.cuerpo || {}
   const datos = [
     ['Tipo', d.tipo_recurso], ['Organización', org?.nombre], ['Ámbito', c.ambito?.id === 'espana' ? 'Estatal' : c.ambito?.nombre],
     ['Para', d.publico], ['Formato', d.modalidad || c.formato?.nombre], ['Comprobado', mesAno(d.fecha_ultima_comprobacion)],
@@ -253,25 +299,25 @@ function Recurso({ c, d }) {
           {d.documento_url_pdf && <a className="boton boton--secundario" href={d.documento_url_pdf} target="_blank" rel="noreferrer"><FileText size={14} aria-hidden="true" />Documento original (PDF)<span className="solo-lector"> (se abre en otra pestaña)</span></a>}
         </div>
       )}
+    </>
+  )
+}
+
+function Recurso({ d, breve }) {
+  const b = d.cuerpo || {}
+  return (
+    <>
       {d.puntos.length > 0 && (
         <section aria-labelledby="lo-esencial">
           <CabeceraGrupo id="lo-esencial">Lo esencial</CabeceraGrupo>
           <PuntosClave puntos={d.puntos} columnas={3} />
         </section>
       )}
-      {b.a_quien_sirve?.length > 0 && (
+      {!breve && b.a_quien_sirve?.length > 0 && (
         <section aria-labelledby="a-quien">
           <CabeceraGrupo id="a-quien">A quién le sirve</CabeceraGrupo>
           <div className="rejilla" style={{ '--cols': b.a_quien_sirve.length }}>
             {b.a_quien_sirve.map((a) => <div key={a.titulo} className="celda apartado"><h3 className="h4">{a.titulo}</h3><p className="peq">{a.texto}</p></div>)}
-          </div>
-        </section>
-      )}
-      {b.alcance?.length > 0 && (
-        <section aria-labelledby="alcance">
-          <CabeceraGrupo id="alcance">Quién lo publica</CabeceraGrupo>
-          <div className="rejilla" style={{ '--cols': b.alcance.length }}>
-            {b.alcance.map((a) => <div key={a.titulo} className="celda apartado"><h3 className="h4">{a.titulo}</h3><p className="peq">{a.texto}</p></div>)}
           </div>
         </section>
       )}

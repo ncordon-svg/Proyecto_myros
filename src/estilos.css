@@ -612,3 +612,28 @@ div.fuente .fuente__accion { visibility: hidden; }
 /* Relacionados de cualquier sección: cada uno con su color */
 .fila-relacionado__seccion { display: inline-flex; align-items: center; }
 .fila-relacionado__seccion .cuadro { width: 8px; height: 8px; margin-right: var(--e1); vertical-align: 0; }
+
+/* Fichas de detalle: versiones, «Lo que querrás saber» y medios (Figma: Reeplanteamiento fichas) */
+.versiones { display: flex; align-items: center; gap: var(--e1); padding: var(--e2) var(--margen); border-bottom: 1px solid var(--borde); }
+.versiones > .etq { color: var(--texto-2); margin-right: var(--e2); }
+.versiones__op { padding: var(--e1) var(--e2); font-size: 12px; line-height: 16px; color: var(--fuerte); text-decoration: none; border: 1px solid var(--borde); }
+.versiones__op:hover { background: var(--sup); }
+.versiones__op.es-activa { background: var(--fuerte); color: var(--base); border-color: var(--fuerte); }
+.saber .celda { padding: var(--e3) var(--margen) var(--e4); display: flex; flex-direction: column; gap: var(--e1); }
+.saber dd { color: var(--texto-2); }
+.medio { margin: 0; display: flex; flex-direction: column; border-bottom: 1px solid var(--borde); min-width: 0; }
+.medio__lienzo { min-height: 220px; display: flex; align-items: center; justify-content: center; background: var(--sup); color: var(--fuerte); }
+.medio--grande .medio__lienzo { min-height: 480px; }
+.medio__pie { display: flex; flex-direction: column; gap: var(--e1); padding: var(--e3) var(--margen); }
+.medio__pie .etq { color: var(--texto-2); }
+.medios { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); }
+.medios > .medio + .medio { border-left: 1px solid var(--borde); }
+/* Líneas: entre bloques seguidos sin cabecera, línea fuerte; dentro de una rejilla, la normal */
+.desarrollo > * + * { border-top: 1px solid var(--fuerte); }
+.bloques-texto > .bloque-texto + .bloque-texto { border-left: 1px solid var(--borde); }
+@media (max-width: 767px) {
+  .medios { grid-template-columns: 1fr; }
+  .medios > .medio + .medio { border-left: 0; }
+  .medio--grande .medio__lienzo { min-height: 220px; }
+  .bloques-texto > .bloque-texto + .bloque-texto { border-left: 0; border-top: 1px solid var(--borde); }
+}
