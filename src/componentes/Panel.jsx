@@ -1,7 +1,7 @@
 // Panel derecho (Patrones 03.2): la navegación (pestañas) va en la barra y aquí solo el contenido.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { ArrowRight, ArrowUpRight, BookOpen, ChevronDown, Clock, ExternalLink, Network, Search, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, ChevronDown, Clock, ExternalLink, Network, Search, X } from 'lucide-react'
 import { PESTANAS, rutaFicha, useDatos, useDetalle, useUI } from '../estado.jsx'
 import { CabeceraGrupo, Dato, Esqueleto, ErrorCarga, Etiqueta, IconoCerrarPanel, IconoFicha, IconoFiltro, IconoIndice, ListaFuentes, QuitarEtiqueta, relacionesDe } from './base.jsx'
 import { campo, datosFiltro, escribirFiltros, filtrar, gruposDe, leerFiltros, nombreCampo, nombreValor, numFiltros, opciones } from '../lib/filtros.js'
@@ -43,6 +43,13 @@ export function PanelDerecho() {
   const store = useDatos()
   const ref = useRef(null)
   const previo = vista && store.contenido[vista]
+  // Móvil: deslizar hacia la derecha cierra el panel
+  const toque = useRef(null)
+  const inicioToque = (e) => { const t = e.touches[0]; toque.current = { x: t.clientX, y: t.clientY } }
+  const finToque = (e) => {
+    const t = e.changedTouches[0], o = toque.current; toque.current = null
+    if (o && t.clientX - o.x > 80 && Math.abs(t.clientY - o.y) < 60) cerrarPanel()
+  }
   // El foco entra al abrir con el icono; Escape lo cierra
   useEffect(() => {
     if (!panel.abierto) return
@@ -53,11 +60,13 @@ export function PanelDerecho() {
 
   return (
     <aside id="panel-derecho" className={`panel${panel.abierto ? ' panel--abierto' : ''}`} aria-label="Panel lateral" hidden={!panel.abierto} ref={ref}
+      onTouchStart={inicioToque} onTouchEnd={finToque}
       data-tema={previo ? previo.seccion.color : undefined}>
       <div className="panel__movil-cab">
         <PestanasPanel />
         <button type="button" className="boton-icono boton-icono--claro" aria-label="Cerrar el panel" onClick={cerrarPanel}><IconoCerrarPanel /></button>
       </div>
+      <button type="button" className="panel__volver" onClick={cerrarPanel}><ArrowLeft size={20} strokeWidth={1.5} aria-hidden="true" />Volver</button>
       <div id="panel-contenido" role="tabpanel" aria-labelledby={`pestana-${panel.pestana}`} className="panel__contenido" key={`${panel.pestana}-${vista}`}>
         {panel.abierto && panel.pestana === 'busqueda' && <Busqueda />}
         {panel.abierto && panel.pestana === 'filtros' && pagina.seccionId && <Filtros seccionId={pagina.seccionId} />}

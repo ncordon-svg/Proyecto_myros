@@ -1,18 +1,20 @@
 // Cards de contenido: cada tipo tiene la suya (Entidades › B · Contenido).
 // abre="vista" abre la vista previa en el panel (listados); abre="ficha" lleva a la ficha (home, relacionados).
 // transparente: en Inicio la card no lleva fondo propio, solo el texto y los bordes de su sección.
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { ArrowUpRight, Image } from 'lucide-react'
 import { rutaFicha, useDatos, useUI } from '../estado.jsx'
 import { Etiqueta, Medidor } from './base.jsx'
 import { mesAno } from '../lib/texto.js'
 
 function Disparador({ c, abre, children, className = 'h3' }) {
-  const { vista, alternarVista } = useUI()
+  const { vista, alternarVista, setPanel } = useUI()
+  const navigate = useNavigate()
   if (abre === 'ficha') return <Link to={rutaFicha(c)} className={`${className} card__accion`}>{children}</Link>
   return (
     <button type="button" className={`${className} card__accion`} aria-expanded={vista === c.id} aria-controls="panel-derecho"
-      onClick={() => alternarVista(c.id)}>
+      onClick={(e) => { if (e.detail < 2) alternarVista(c.id) }}
+      onDoubleClick={() => { setPanel((x) => ({ ...x, abierto: false })); navigate(rutaFicha(c)) }}>
       {children}
     </button>
   )

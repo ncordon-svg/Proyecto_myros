@@ -138,7 +138,7 @@ export function UIProvider({ children }) {
   const pestanaActiva = pestanas.includes(panel.pestana) ? panel.pestana : pestanas[0]
   const valor = {
     menu, setMenu, panel: { ...panel, pestana: pestanaActiva }, abrirPanel, cerrarPanel, setPestana: (p) => setPanel((x) => ({ ...x, pestana: p })),
-    pestanas, pagina, setPagina, vista, alternarVista, dialogo, setDialogo,
+    pestanas, pagina, setPagina, vista, alternarVista, dialogo, setDialogo, setPanel,
   }
   return <UICtx.Provider value={valor}>{children}</UICtx.Provider>
 }

@@ -30,7 +30,7 @@ function SinConexion(reintentar) {
 }
 
 function Estructura() {
-  const { panel, menu, pagina } = useUI()
+  const { panel, menu, pagina, cerrarPanel } = useUI()
   const store = useDatos()
   // Cada sección tiñe toda la interfaz; Inicio y los aspectos van en verde (General)
   const tema = (!pagina.aspectoId && store.seccion[pagina.seccionId]?.color) || 'verde'
@@ -60,7 +60,12 @@ function Estructura() {
       <div className="columna">
         <Barra />
         <div className="cuerpo-app">
-          <main id="contenido" ref={main} tabIndex={-1} className="principal">
+          <main id="contenido" ref={main} tabIndex={-1} className="principal" onClick={(e) => {
+            // Clic en una zona vacía del contenido: cierra el panel
+            if (!panel.abierto || window.getSelection()?.toString()) return
+            if (e.target.closest('a, button, input, select, textarea, label, summary, [role="button"], [role="tab"], .card, .medio, .celda')) return
+            cerrarPanel()
+          }}>
             <Routes>
               <Route path="/" element={<Inicio />} />
               <Route path="/aspectos/:id" element={<Aspecto />} />

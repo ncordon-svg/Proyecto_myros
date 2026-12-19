@@ -127,6 +127,7 @@ main:focus, [tabindex='-1']:focus { outline: none; box-shadow: none; }
 .panel__contenido { width: var(--panel); height: 100%; overflow-y: auto; display: flex; flex-direction: column; animation: entra-panel 240ms var(--curva); }
 @keyframes entra-panel { from { opacity: 0; transform: translateX(16px); } }
 .panel__movil-cab { display: none; }
+.panel__volver { display: none; }
 
 /* Bloques ------------------------------------------------------------------------ */
 .encabezado { display: flex; flex-direction: column; }
@@ -636,4 +637,12 @@ div.fuente .fuente__accion { visibility: hidden; }
   .medios > .medio + .medio { border-left: 0; }
   .medio--grande .medio__lienzo { min-height: 220px; }
   .bloques-texto > .bloque-texto + .bloque-texto { border-left: 0; border-top: 1px solid var(--borde); }
+}
+
+/* Móvil: botón Volver al alcance del pulgar, abajo del panel */
+@media (max-width: 767px) {
+  .panel__volver { display: flex; align-items: center; justify-content: center; gap: var(--e2); position: absolute; left: 0; bottom: 0; width: 100vw; min-height: 56px;
+    background: var(--fuerte); color: var(--base); border: 0; font: inherit; font-size: 16px; line-height: 24px; font-weight: 500; cursor: pointer; padding-bottom: env(safe-area-inset-bottom); }
+  .panel__volver:active { background: var(--osc-sup); }
+  .panel--abierto .panel__contenido { height: calc(100% - var(--barra) - 56px - env(safe-area-inset-bottom)); }
 }
