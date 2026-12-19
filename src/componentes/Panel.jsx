@@ -1,13 +1,13 @@
 // Panel derecho (Patrones 03.2): la navegación (pestañas) va en la barra y aquí solo el contenido.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { ArrowRight, ArrowUpRight, BookOpen, ChevronDown, Clock, Info, Quote, Search, SlidersHorizontal, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BookOpen, ChevronDown, Clock, Info, ListTree, Network, Quote, Search, SlidersHorizontal, X } from 'lucide-react'
 import { PESTANAS, rutaFicha, useDatos, useDetalle, useUI } from '../estado.jsx'
 import { CabeceraGrupo, Dato, Esqueleto, ErrorCarga, Etiqueta, IconoCerrarPanel, ListaFuentes, QuitarEtiqueta, relacionesDe } from './base.jsx'
 import { escribirFiltros, filtrar, FILTROS, FILTROS_SECCION, leerFiltros, nombreValor, numFiltros, opciones, TIEMPOS } from '../lib/filtros.js'
 import { distancia, dos, fecha, mesAno, normal, TIPO_NOMBRE } from '../lib/texto.js'
 
-const ICONO_PESTANA = { busqueda: Search, filtros: SlidersHorizontal, info: Info, fuentes: Quote }
+const ICONO_PESTANA = { busqueda: Search, filtros: SlidersHorizontal, info: Info, indice: ListTree, relacionados: Network, fuentes: Quote }
 
 export function PestanasPanel() {
   const { pestanas, panel, setPestana } = useUI()
@@ -61,6 +61,8 @@ export function PanelDerecho() {
         {panel.abierto && panel.pestana === 'busqueda' && <Busqueda />}
         {panel.abierto && panel.pestana === 'filtros' && pagina.seccionId && <Filtros seccionId={pagina.seccionId} />}
         {panel.abierto && panel.pestana === 'info' && (previo ? <VistaPrevia c={previo} /> : <InfoPagina />)}
+        {panel.abierto && panel.pestana === 'indice' && <IndicePagina />}
+        {panel.abierto && panel.pestana === 'relacionados' && <PanelRelacionados />}
         {panel.abierto && panel.pestana === 'fuentes' && <PanelFuentes c={previo || (pagina.fichaId && store.contenido[pagina.fichaId])} />}
       </div>
     </aside>
@@ -416,25 +418,8 @@ function InfoPagina() {
   const { pagina, setDialogo } = useUI()
   const c = pagina.fichaId && store.contenido[pagina.fichaId]
   const le = pagina.aspectoId && store.loEsencial[pagina.aspectoId]
-  const ir = (id) => {
-    const el = document.getElementById(id)
-    el?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
-    el?.setAttribute('tabindex', '-1'); el?.focus({ preventScroll: true })
-  }
   return (
     <div className="info-pagina">
-      {pagina.anclas?.length > 0 && (
-        <nav aria-labelledby="en-esta-pagina">
-          <CabeceraGrupo compacta enfasis nivel={3} id="en-esta-pagina">En esta página</CabeceraGrupo>
-          <ol className="filas-panel">
-            {pagina.anclas.map((a, i) => (
-              <li key={a.id}><button type="button" className="fila-panel fila-panel--enlace" onClick={() => ir(a.id)}>
-                <span className="etq">{dos(i + 1)}</span><span className="peq">{a.titulo}</span>
-              </button></li>
-            ))}
-          </ol>
-        </nav>
-      )}
       <section aria-labelledby="info-datos">
         <CabeceraGrupo compacta enfasis nivel={3} id="info-datos">Datos</CabeceraGrupo>
         <dl className="datos">
@@ -450,6 +435,71 @@ function InfoPagina() {
         <button type="button" className="boton" onClick={() => setDialogo('contacto')}>Abrir contacto</button>
       </div>
     </div>
+  )
+}
+
+// Índice de la página (Patrones 03.14): apartados numerados; el que se está leyendo, resaltado
+function IndicePagina() {
+  const { pagina } = useUI()
+  const anclas = pagina.anclas || []
+  const [actual, setActual] = useState(anclas[0]?.id)
+  useEffect(() => {
+    const els = anclas.map((a) => document.getElementById(a.id)).filter(Boolean)
+    if (!els.length) return
+    const obs = new IntersectionObserver((es) => {
+      const vis = es.filter((e) => e.isIntersecting).sort((x, y) => x.boundingClientRect.top - y.boundingClientRect.top)
+      if (vis[0]) setActual(vis[0].target.id)
+    }, { rootMargin: '-60px 0px -60% 0px' })
+    els.forEach((el) => obs.observe(el))
+    return () => obs.disconnect()
+  }, [anclas])
+  const ir = (id) => {
+    const el = document.getElementById(id)
+    el?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
+    el?.setAttribute('tabindex', '-1'); el?.focus({ preventScroll: true }); setActual(id)
+  }
+  return (
+    <nav aria-labelledby="en-esta-pagina">
+      <CabeceraGrupo compacta nivel={3} id="en-esta-pagina">En esta página</CabeceraGrupo>
+      <ol className="filas-panel">
+        {anclas.map((a, i) => (
+          <li key={a.id}><button type="button" className={`fila-panel fila-panel--enlace${actual === a.id ? ' es-actual' : ''}`}
+            aria-current={actual === a.id ? 'location' : undefined} onClick={() => ir(a.id)}>
+            <span className="etq">{dos(i + 1)}</span><span className="peq">{a.titulo}</span>
+          </button></li>
+        ))}
+      </ol>
+    </nav>
+  )
+}
+
+// Relacionados de la página (Patrones 03.15)
+function PanelRelacionados() {
+  const store = useDatos()
+  const { pagina } = useUI()
+  const id = pagina.fichaId
+  const lista = id ? relacionesDe(store, id).map((r) => r.c) : store.contenidos.filter((c) => c.aspectos.includes(pagina.aspectoId))
+  const vistos = [...new Map(lista.map((c) => [c.id, c])).values()].slice(0, 4)
+  return (
+    <section aria-labelledby="panel-relacionados">
+      <CabeceraGrupo compacta nivel={3} id="panel-relacionados">Relacionados</CabeceraGrupo>
+      {vistos.length ? (
+        <ul className="filas-panel">
+          {vistos.map((c, i) => (
+            <li key={c.id}><Link className="fila-panel fila-panel--enlace fila-relacionado" to={rutaFicha(c)}>
+              <span className="etq">{dos(i + 1)}</span>
+              <span className="fila-relacionado__textos"><span className="peq-d">{c.titulo}</span><span className="nota">{c.seccion.nombre} · {TIPO_NOMBRE[c.tipo]}</span></span>
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link></li>
+          ))}
+        </ul>
+      ) : (
+        <div className="mensaje">
+          <p className="peq-d">Aún no hay contenidos relacionados</p>
+          <p className="peq">Prueba con el aspecto completo o con la búsqueda.</p>
+        </div>
+      )}
+    </section>
   )
 }
 

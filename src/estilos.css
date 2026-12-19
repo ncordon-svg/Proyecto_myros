@@ -52,7 +52,7 @@ button:disabled { cursor: not-allowed; }
 
 /* Foco visible en todo lo que se puede usar con teclado */
 :focus-visible { outline: 2px solid var(--fuerte); outline-offset: -2px; box-shadow: inset 0 0 0 4px var(--base); }
-.barra :focus-visible, .menu__cab :focus-visible, .panel__movil-cab :focus-visible, .cab-grupo :focus-visible, .boton:focus-visible, .lo-esencial__cab :focus-visible, .banda-letra :focus-visible, .cierre-aspecto__siguiente:focus-visible { outline-color: var(--base); box-shadow: inset 0 0 0 4px var(--fuerte); }
+.barra :focus-visible, .menu__cab :focus-visible, .panel__movil-cab :focus-visible, .cab-grupo :focus-visible, .boton:focus-visible, .lo-esencial__cab :focus-visible, .cierre-aspecto__siguiente:focus-visible { outline-color: var(--base); box-shadow: inset 0 0 0 4px var(--fuerte); }
 main:focus, [tabindex='-1']:focus { outline: none; box-shadow: none; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
@@ -316,10 +316,7 @@ a.concepto:hover, .concepto--boton:hover { background: var(--sup); }
 .indice__letra:hover:not(:disabled) { background: var(--sup); }
 .indice__letra:disabled { color: color-mix(in srgb, var(--fuerte) 40%, transparent); }
 .indice__letra.es-activa { background: var(--enf); color: var(--base); }
-.banda-letra { display: flex; align-items: center; justify-content: space-between; height: 48px; padding: 0 var(--margen); background: var(--enf); color: var(--base); }
-.banda-letra .etq { color: var(--sup); }
 [id^='letra-'], [id^='termino-'] { scroll-margin-top: calc(var(--barra) + 45px); }
-.banda-letra:has([id^='letra-']) { scroll-margin-top: calc(var(--barra) + 45px); }
 section [id] { scroll-margin-top: var(--barra); }
 
 .tipos-recurso { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
@@ -362,8 +359,9 @@ section [id] { scroll-margin-top: var(--barra); }
 .definicion .peq { color: var(--texto-2); }
 .uso, .apartado { padding: var(--e3) var(--margen) var(--e4); display: flex; flex-direction: column; gap: var(--e1); }
 .uso .peq, .apartado .peq, .uso .etq { color: var(--texto-2); }
-.uso--si .etq::before { content: '✓ '; }
-.uso--no .etq::before { content: '✕ '; }
+.apartados { display: flex; flex-direction: column; padding: var(--e4) 0; border-bottom: 1px solid var(--borde); }
+.apartados .apartado { padding: var(--e2) var(--margen); gap: var(--e2); }
+.apartados .apartado .peq { color: inherit; }
 .bloque-texto { padding: var(--e4) var(--margen) var(--e2); display: flex; flex-direction: column; gap: var(--e2); }
 .bloque-texto .cuerpo { max-width: 720px; }
 .desarrollo > :last-child, .desarrollo > .bloques-texto:last-child > .bloque-texto { padding-bottom: var(--e5); }
@@ -595,3 +593,10 @@ div.fuente .fuente__accion { visibility: hidden; }
   .indice { overflow-x: auto; }
   .indice__letra { flex: 0 0 36px; }
 }
+
+/* Índice y relacionados del panel (Patrones 03.14 y 03.15) */
+.fila-panel.es-actual { background: var(--enf); color: var(--base); }
+.fila-panel.es-actual .etq { color: inherit; }
+.fila-relacionado { align-items: center; }
+.fila-relacionado__textos { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fila-relacionado__textos .nota { color: var(--texto-2); }

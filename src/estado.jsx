@@ -54,6 +54,8 @@ export const useUI = () => useContext(UICtx)
 export const PESTANAS = {
   busqueda: 'Búsqueda',
   filtros: 'Filtros',
+  indice: 'En esta página',
+  relacionados: 'Relacionados',
   info: 'Información',
   fuentes: 'Fuentes',
 }
@@ -72,7 +74,7 @@ export function UIProvider({ children }) {
   const pestanas = useMemo(() => {
     if (pagina.contexto === 'inicio') return ['busqueda']
     if (pagina.contexto === 'listado') return vista ? ['busqueda', 'filtros', 'info', 'fuentes'] : ['busqueda', 'filtros']
-    return ['busqueda', 'info', 'fuentes']
+    return ['busqueda', 'info', 'indice', 'relacionados', 'fuentes']
   }, [pagina.contexto, vista])
 
   // Al cambiar de página se cierran el panel y el menú en móvil

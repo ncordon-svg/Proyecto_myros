@@ -3,7 +3,7 @@
 // Sin estado forzado, responden de verdad al ratón, al teclado y al toque.
 import { useEffect, useId, useRef, useState } from 'react'
 import {
-  ArrowRight, ArrowUpRight, Bell, BookOpen, Check, ChevronDown, Clock, Info, LoaderCircle, Menu as MenuIcon,
+  ArrowRight, ArrowUpRight, Bell, BookOpen, Check, ChevronDown, Clock, Info, ListTree, LoaderCircle, Menu as MenuIcon, Network,
   PanelLeftClose, PanelLeftOpen, PanelRight, Quote, Search, SlidersHorizontal, Tag, X,
 } from 'lucide-react'
 import {
@@ -32,7 +32,7 @@ export const ConTema = ({ tema, modo = 'claro', children, className = '' }) => (
 // 01 · Contenido ------------------------------------------------------------------------------
 export function Etiqueta({ texto = 'Etiqueta', mostrarIcono, icono = 'Etiqueta', mostrarCerrar, estilo = 'Contorno', seccionId = 'glosario', onCerrar }) {
   const Icono = ICONOS[icono]
-  const clase = `etiqueta${estilo === 'Sólida' ? ' etiqueta--solida' : ''}${estilo === 'Sección' ? ' etiqueta--seccion' : ''}`
+  const clase = `etiqueta${estilo === 'Sólida' ? ' etiqueta--solida' : ''}${estilo === 'Invertida' ? ' etiqueta--invertida' : ''}${estilo === 'Sección' ? ' etiqueta--seccion' : ''}`
   const contenido = <>{mostrarIcono && Icono && <Icono size={12} aria-hidden="true" />}{texto}</>
   const tema = estilo === 'Sección' ? seccion(seccionId)?.tema : undefined
   if (mostrarCerrar) {
@@ -184,13 +184,13 @@ export function EncabezadoPagina({ tipo = 'Sección', etiqueta = 'Tema', titulo 
   )
 }
 
-const PESTANAS = { busqueda: ['Búsqueda', Search], filtros: ['Filtros', SlidersHorizontal], info: ['Información', Info], fuentes: ['Fuentes', Quote] }
+const PESTANAS = { busqueda: ['Búsqueda', Search], filtros: ['Filtros', SlidersHorizontal], info: ['Información', Info], indice: ['En esta página', ListTree], relacionados: ['Relacionados', Network], fuentes: ['Fuentes', Quote] }
 export const CONTEXTOS = {
   Inicio: ['busqueda'],
   Listado: ['busqueda', 'filtros'],
   'Listado con vista previa': ['busqueda', 'filtros', 'info', 'fuentes'],
-  Ficha: ['busqueda', 'info', 'fuentes'],
-  Aspecto: ['busqueda', 'info', 'fuentes'],
+  Ficha: ['busqueda', 'info', 'indice', 'relacionados', 'fuentes'],
+  Aspecto: ['busqueda', 'info', 'indice', 'relacionados', 'fuentes'],
 }
 
 export function PestanasPanel({ contexto = 'Listado con vista previa', activa, onActiva, foco, idPanel }) {
@@ -509,7 +509,7 @@ export function Desplegable({ filtro = 'aspecto', abierto: abiertoInicial = fals
     <div className={`desplegable${abierto ? ' es-abierto' : ''}`}>
       <FilaDesplegable campo={def.nombre} opcional={def.opcional} valor={resumen} mostrarValor={!!resumen} recuento={elegidas.length} mostrarRecuento={!def.unico && elegidas.length > 0}
         abierta={abierto} estado={estado} controla={id} onClick={() => (resto.controlado ? onAbrir?.() : setAbierto(!abierto))} />
-      {abierto && (
+      <div className="desplegable__plegable" inert={!abierto}>
         <fieldset id={id} className="desplegable__opciones">
           <legend className="solo-lector">{def.nombre}</legend>
           {visibles.map(([o, n]) => (
@@ -521,7 +521,7 @@ export function Desplegable({ filtro = 'aspecto', abierto: abiertoInicial = fals
             </button>
           )}
         </fieldset>
-      )}
+      </div>
     </div>
   )
 }
@@ -556,7 +556,9 @@ export function PanelFiltros({ seccion: seccionId = 'informacion', onAplicar, in
   // Con cuatro filtros distintos a la vez no queda ningún contenido, para poder ver el estado vacío.
   const porFiltro = Object.values(Object.groupBy(activos, ([k]) => k)).map((l) => l.reduce((t, [k, v]) => t + (FILTROS[k].opciones.find((o) => o[0] === v)?.[1] ?? 0), 0))
   const resultados = !porFiltro.length ? 118 : porFiltro.length >= 4 ? 0 : Math.max(1, Math.min(118, ...porFiltro) - (porFiltro.length - 1) * 4)
-  const aplicar = () => { setAplicando(true); setTimeout(() => { setAplicando(false); onAplicar?.(activos.map(([k, v]) => `${FILTROS[k].nombre.split(' ')[0]}: ${v}`)) }, 700) }
+  const [hayAplicados, setHayAplicados] = useState(false)
+  const estadoPie = resultados <= 0 && n > 0 ? 'Sin resultados' : n > 0 ? 'Con selección' : hayAplicados ? 'Solo aplicados' : 'Vacío'
+  const aplicar = () => { setAplicando(true); setAbierto(null); setTimeout(() => { setAplicando(false); setHayAplicados(n > 0); onAplicar?.(activos.map(([k, v]) => `${FILTROS[k].nombre.split(' ')[0]}: ${v}`)) }, 700) }
   return (
     <div className="filtros">
       <div className="filtros__cuerpo">
@@ -570,24 +572,66 @@ export function PanelFiltros({ seccion: seccionId = 'informacion', onAplicar, in
           </section>
         ))}
       </div>
-      {resultados <= 0 && (
-        <div className="mensaje" role="status">
-          <p className="peq-d">Ningún contenido con estos filtros</p>
-          <p className="peq">Quita alguno o límpialos todos para ver más contenidos.</p>
+      <div className="filtros__pie" data-estado={estadoPie}>
+        {resultados <= 0 && n > 0 && (
+          <div className="filtros__aviso" role="status">
+            <p className="peq-d">Ningún contenido con estos filtros</p>
+            <p className="peq">Quita alguno o límpialos todos para ver más contenidos.</p>
+          </div>
+        )}
+        {n > 0 && (
+          <section className="filtros__activos" aria-label="Filtros activos">
+            <CabeceraGrupo tamano="Panel" mostrarRecuento recuento={dos(n)}>Filtros activos</CabeceraGrupo>
+            <div className="etiquetas">
+              {activos.map(([k, v]) => <Etiqueta key={k + v} texto={v} estilo="Invertida" mostrarCerrar onCerrar={() => setPend((p) => ({ ...p, [k]: FILTROS[k].unico ? ['Cualquiera'] : p[k].filter((x) => x !== v) }))} />)}
+            </div>
+          </section>
+        )}
+        <div className="filtros__acciones">
+          <Boton etiqueta="Limpiar" jerarquia="Secundario" estado={n === 0 && !hayAplicados ? 'deshabilitado' : undefined} onClick={() => { setPend({}); setHayAplicados(false) }} />
+          <Boton etiqueta={n > 0 ? `Aplicar (${n})` : 'Aplicar'} estado={aplicando ? 'cargando' : resultados <= 0 || (n === 0 && !hayAplicados) ? 'deshabilitado' : undefined} onClick={aplicar} />
         </div>
-      )}
-      <section className="filtros__activos" aria-label="Filtros activos">
-        <CabeceraGrupo tamano="Panel" mostrarRecuento recuento={dos(n)}>Filtros activos</CabeceraGrupo>
-        <div className="etiquetas">
-          {n === 0 && <p className="nota">Ningún filtro elegido.</p>}
-          {activos.map(([k, v]) => <Etiqueta key={k + v} texto={v} estilo="Sólida" mostrarCerrar onCerrar={() => setPend((p) => ({ ...p, [k]: FILTROS[k].unico ? ['Cualquiera'] : p[k].filter((x) => x !== v) }))} />)}
-        </div>
-      </section>
-      <div className="filtros__acciones">
-        <Boton etiqueta="Limpiar" jerarquia="Secundario" estado={n === 0 ? 'deshabilitado' : undefined} onClick={() => setPend({})} />
-        <Boton etiqueta={`Aplicar (${Math.max(resultados, 0)})`} estado={aplicando ? 'cargando' : resultados <= 0 ? 'deshabilitado' : undefined} onClick={aplicar} />
       </div>
     </div>
+  )
+}
+
+// Panel · Índice (Patrones 03.14): apartados de la página; el actual, resaltado
+export function PanelIndice({ pagina = 'Tema' }) {
+  const p = PAGINAS[pagina]
+  const [actual, setActual] = useState(0)
+  useEffect(() => setActual(0), [pagina])
+  return (
+    <nav aria-label="En esta página">
+      <CabeceraGrupo tamano="Panel">En esta página</CabeceraGrupo>
+      <ol>{p.anclas.map((a, i) => <li key={a}><Ancla orden={dos(i + 1)} texto={a} actual={actual === i} onClick={() => setActual(i)} /></li>)}</ol>
+    </nav>
+  )
+}
+
+// Panel · Relacionados (Patrones 03.15) · Estado: Con relacionados, Sin relacionados
+export function PanelRelacionados({ estado = 'Con relacionados' }) {
+  const lista = estado === 'Con relacionados' ? CONTENIDOS.slice(0, 4) : []
+  return (
+    <section aria-label="Relacionados">
+      <CabeceraGrupo tamano="Panel">Relacionados</CabeceraGrupo>
+      {lista.length ? (
+        <ul className="relacionados-panel">
+          {lista.map((c, i) => (
+            <li key={c.titulo}><a href="#" className="relacionado-panel" onClick={(e) => e.preventDefault()}>
+              <span className="nota">{dos(i + 1)}</span>
+              <span className="relacionado-panel__textos"><span className="peq-d">{c.titulo}</span><span className="nota">{[seccion(c.seccion)?.nombre, c.tipo].filter(Boolean).join(' · ')}</span></span>
+              <ArrowRight size={16} aria-hidden="true" />
+            </a></li>
+          ))}
+        </ul>
+      ) : (
+        <div className="mensaje">
+          <p className="peq-d">Aún no hay contenidos relacionados</p>
+          <p className="peq">Prueba con el aspecto completo o con la búsqueda.</p>
+        </div>
+      )}
+    </section>
   )
 }
 
@@ -598,10 +642,6 @@ export function PanelInfo({ pagina = 'Tema', onContacto }) {
   useEffect(() => setActual(0), [pagina])
   return (
     <div className="info-pagina">
-      <nav aria-label="En esta página">
-        <CabeceraGrupo tamano="Panel" tono="Énfasis">En esta página</CabeceraGrupo>
-        <ol>{p.anclas.map((a, i) => <li key={a}><Ancla orden={dos(i + 1)} texto={a} actual={actual === i} onClick={() => setActual(i)} /></li>)}</ol>
-      </nav>
       <section aria-label="Datos">
         <CabeceraGrupo tamano="Panel" tono="Énfasis">Datos</CabeceraGrupo>
         <dl className="datos">{p.datos.map(([k, v]) => <Dato key={k} clave={k} valor={v} />)}</dl>
@@ -721,6 +761,8 @@ export function PanelDerecho({ contexto = 'Vista previa', seccion: seccionId = '
           {pestana === 'busqueda' && <PanelBusqueda />}
           {pestana === 'filtros' && <PanelFiltros seccion={seccionId} />}
           {pestana === 'info' && (contexto === 'Vista previa' ? <VistaPrevia /> : <PanelInfo />)}
+          {pestana === 'indice' && <PanelIndice />}
+          {pestana === 'relacionados' && <PanelRelacionados />}
           {pestana === 'fuentes' && <PanelFuentes />}
         </div>
       )}

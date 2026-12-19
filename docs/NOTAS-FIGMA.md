@@ -40,3 +40,5 @@ Supabase (proyecto, schema.sql y seed.sql, URL y clave anon), repositorio en Git
 - Un solo desplegable abierto, con apertura animada (grid-template-rows, 250 ms).
 - El panel derecho desplaza el contenido en escritorio (≥ 1100 px); la zona de pestañas de la barra crece con él (300 ms). Con el panel abierto la barra oculta Buscar y Filtrar, que ya son pestañas. En listados hay un botón Filtrar en la barra.
 - La plantilla de Figma de 18 campos × 12 opciones no se ha pasado: la app solo filtra por campos que existen en los datos.
+- Fichas como en Figma: la de término sin bloque «Definición», «Se dice / Se evita», «Cuándo usarlo» y «En la ley» uno bajo otro, «No confundir con»; en recurso «A quién le sirve» y «Quién lo publica»; «Para saber más» en todas.
+- Panel de fichas y aspectos con las pestañas «En esta página» (03.14, resalta el apartado que se lee) y «Relacionados» (03.15); «Información» ya no lleva el índice. El catálogo de componentes tiene las mismas fichas nuevas.

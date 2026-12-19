@@ -87,52 +87,27 @@ function IndiceAlfabetico({ lista }) {
 }
 
 function Glosario({ lista, hayFiltros }) {
-  const store = useDatos()
   const grupos = porLetra(lista)
-  const tres = [
-    { etiqueta: 'Quién soy', id: 'identidad-de-genero', texto: 'La vivencia interna del propio género.' },
-    { etiqueta: 'Cómo me muestro', id: 'expresion-de-genero', texto: 'La ropa, los gestos, la voz o el nombre.' },
-    { etiqueta: 'Quién me atrae', id: 'orientacion-sexual', texto: 'Por quién se siente atracción.' },
-  ].filter((x) => store.contenido[x.id])
   const ordenadas = Object.entries(grupos).sort(([a], [b]) => LETRAS.indexOf(a) - LETRAS.indexOf(b))
-  return (
-    <>
-      {!hayFiltros && (
-        <section aria-labelledby="t-tres">
-          <CabeceraGrupo id="t-tres">Tres conceptos que no son lo mismo</CabeceraGrupo>
-          <ul className="conceptos">
-            {tres.map((x) => (
-              <li key={x.id}>
-                <Link to={rutaFicha(store.contenido[x.id])} className="concepto">
-                  <span className="etq concepto__sec">{x.etiqueta}</span>
-                  <span className="h3">{store.contenido[x.id].titulo}</span>
-                  <span className="peq concepto__sec">{x.texto}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      <section aria-labelledby="t-terminos">
-        <CabeceraGrupo id="t-terminos">Términos</CabeceraGrupo>
-        {hayFiltros ? (
-          <div className="filas">
-            {ordenadas.map(([l, cs]) => cs.map((c, i) => (
-              <div key={c.id} id={i === 0 ? `termino-${l}` : undefined} tabIndex={i === 0 ? -1 : undefined}><TerminoFila c={c} /></div>
-            )))}
-          </div>
-        ) : ordenadas.map(([l, cs]) => (
-          <section key={l} aria-labelledby={`letra-${l}`}>
-            <div className="banda-letra">
-              <h3 id={`letra-${l}`} tabIndex={-1} className="h3">{l}</h3>
-              <span className="etq">{plural(cs.length, 'término', 'términos')}</span>
-            </div>
-            <div className="filas">{cs.map((c) => <TerminoFila key={c.id} c={c} />)}</div>
-          </section>
-        ))}
-      </section>
-    </>
-  )
+  if (hayFiltros) {
+    return (
+      <div className="filas">
+        {ordenadas.map(([l, cs]) => cs.map((c, i) => (
+          <div key={c.id} id={i === 0 ? `termino-${l}` : undefined} tabIndex={i === 0 ? -1 : undefined}><TerminoFila c={c} /></div>
+        )))}
+      </div>
+    )
+  }
+  // Cada letra abre con la misma cabecera de grupo (Fuerte) que el resto de secciones
+  return ordenadas.map(([l, cs]) => (
+    <section key={l} aria-labelledby={`letra-${l}`}>
+      <div className="cab-grupo">
+        <h2 id={`letra-${l}`} tabIndex={-1} className="h3">{l}</h2>
+        <span className="etq cab-grupo__extra">{plural(cs.length, 'término', 'términos')}</span>
+      </div>
+      <div className="filas">{cs.map((c) => <TerminoFila key={c.id} c={c} />)}</div>
+    </section>
+  ))
 }
 
 // Información ------------------------------------------------------------------------

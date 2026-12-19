@@ -5,7 +5,7 @@ import { ENTRADAS_MENU, FILTROS, PAGINAS, SECCIONES } from './datos.js'
 import {
   Ancla, Avisos, BarraCentral, Boton, BotonIcono, CabeceraGrupo, CabeceraMenu, CampoBusqueda, Casilla, Contacto, CONTEXTOS, Dato,
   Desplegable, EncabezadoPagina, Etiqueta, FilaDesplegable, FiltrosActivos, ICONOS, IndiceAlfabetico, Item, LetraIndice, ListaSugerencias,
-  MenuNavegacion, OpcionFiltro, PanelBusqueda, PanelCarga, PanelDerecho, PanelFiltros, PanelFuentes, PanelInfo, PestanasPanel, Sugerencia, ZonaPanel,
+  MenuNavegacion, OpcionFiltro, PanelBusqueda, PanelCarga, PanelDerecho, PanelFiltros, PanelFuentes, PanelIndice, PanelInfo, PanelRelacionados, PestanasPanel, Sugerencia, ZonaPanel,
 } from './piezas/ui.jsx'
 
 const texto = (k, nombre, def) => ({ k, nombre, tipo: 'texto', def })
@@ -176,14 +176,14 @@ export const FICHAS = [
   },
   {
     id: '03.7', nombre: 'Panel · Filtros', nivel: 'Organismo', superficie: 380,
-    uso: 'Filtros del listado. La sección decide cuáles salen. Al marcar opciones se actualizan el valor, el recuento y los filtros activos; «Aplicar» los lleva a la barra del listado. Dentro de un filtro las opciones se suman; con cuatro filtros distintos a la vez no queda ningún contenido y se ve el estado vacío.',
+    uso: 'Filtros del listado. La sección decide cuáles salen y solo puede haber un desplegable abierto. El pie cambia solo: Vacío (solo botones), Solo aplicados, Con selección (Filtros activos con etiquetas invertidas) y Sin resultados (aviso y Aplicar desactivado). Aplicar va en el oscuro y Limpiar, que vacía lo elegido y lo aplicado, con texto oscuro. Dentro de un filtro las opciones se suman; con cuatro filtros distintos no queda ningún contenido.',
     props: [op('seccion', 'Sección', SECCIONES_OPS, 'informacion')],
     relaciones: ['03.3', '06.11', '01.1', '06.1', '03.4', '06.10'],
     render: (p) => <PanelFiltros {...p} />,
   },
   {
     id: '03.8', nombre: 'Panel · Información de la página', nivel: 'Organismo', superficie: 380,
-    uso: 'Dentro de una ficha o de un aspecto: índice «En esta página», datos y aviso para corregir.',
+    uso: 'Dentro de una ficha o de un aspecto: datos y aviso para corregir. El índice está en su propia pestaña (03.14).',
     props: [op('pagina', 'Página', Object.keys(PAGINAS))],
     relaciones: ['03.3', '02.4', '01.2', '06.1', '03.4'],
     render: (p) => <PanelInfo {...p} />,
@@ -222,6 +222,20 @@ export const FICHAS = [
     props: [op('estado', 'Estado', ['Formulario', 'Enviado', 'Error']), bool('fallar', 'Simular fallo al enviar')],
     relaciones: ['03.3', '06.1', '02.1', '03.8'],
     render: (p) => <div style={{ width: 'min(100%, 420px)' }}><Contacto key={p.estado + p.fallar} {...p} /></div>,
+  },
+  {
+    id: '03.14', nombre: 'Panel · Índice', nivel: 'Organismo', superficie: 380,
+    uso: 'Pestaña «En esta página» de fichas y aspectos: los apartados numerados; el que se está leyendo va resaltado y cada uno lleva a su sitio.',
+    props: [op('pagina', 'Página', Object.keys(PAGINAS))],
+    relaciones: ['02.4', '03.3', '03.4', '03.5'],
+    render: (p) => <PanelIndice {...p} />,
+  },
+  {
+    id: '03.15', nombre: 'Panel · Relacionados', nivel: 'Organismo', superficie: 380,
+    uso: 'Pestaña con los contenidos relacionados con la página: título, sección y tipo. Sin relacionados, propone el aspecto completo o la búsqueda.',
+    props: [op('estado', 'Estado', ['Con relacionados', 'Sin relacionados'])],
+    relaciones: ['03.3', '03.4', '03.5'],
+    render: (p) => <PanelRelacionados {...p} />,
   },
   // 04 · Estado
   {

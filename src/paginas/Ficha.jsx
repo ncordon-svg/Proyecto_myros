@@ -9,10 +9,10 @@ import { dos, mesAno } from '../lib/texto.js'
 import NoEncontrada from './NoEncontrada.jsx'
 
 const ANCLAS = {
-  termino: [['definicion', 'Definición'], ['uso', 'Cómo se usa'], ['comparacion', 'No confundir'], ['relacionados', 'Relacionados'], ['fuentes', 'Fuentes']],
+  termino: [['uso', 'Cómo se usa'], ['comparacion', 'No confundir con'], ['relacionados', 'Para saber más'], ['fuentes', 'Fuentes']],
   tema: [['lo-esencial', 'Lo esencial'], ['pasos', 'Paso a paso'], ['desarrollo', 'En detalle'], ['preguntas', 'Preguntas frecuentes'], ['relacionados', 'Para saber más'], ['fuentes', 'Fuentes']],
   historia: [['historia', 'El relato'], ['preguntas', 'Lo que le ayudó'], ['mas-historias', 'Más historias'], ['relacionados', 'Para saber más'], ['fuentes', 'Fuentes']],
-  recurso: [['lo-esencial', 'Lo esencial'], ['a-quien', 'A quién sirve'], ['alcance', 'Alcance'], ['relacionados', 'Relacionados'], ['fuentes', 'Fuentes']],
+  recurso: [['lo-esencial', 'Lo esencial'], ['a-quien', 'A quién le sirve'], ['alcance', 'Quién lo publica'], ['relacionados', 'Para saber más'], ['fuentes', 'Fuentes']],
 }
 
 export default function Ficha() {
@@ -52,7 +52,7 @@ export default function Ficha() {
               {c.tipo === 'recurso' && <Recurso c={c} d={datos} />}
               {relacionesDe(store, c.id).length > 0 && (
                 <section aria-labelledby="relacionados">
-                  <CabeceraGrupo id="relacionados">{c.tipo === 'termino' || c.tipo === 'recurso' ? 'Relacionados' : 'Para saber más'}</CabeceraGrupo>
+                  <CabeceraGrupo id="relacionados">Para saber más</CabeceraGrupo>
                   <Relaciones id={c.id} />
                 </section>
               )}
@@ -72,20 +72,12 @@ function Termino({ c, d }) {
   const b = d.cuerpo || {}
   return (
     <>
-      <section aria-labelledby="definicion">
-        <CabeceraGrupo id="definicion">Definición</CabeceraGrupo>
-        <div className="definicion">
-          <p className="h3">{c.que_es}</p>
-          {d.variantes?.length > 0 && <p className="peq">También: {d.variantes.join(', ')}</p>}
-        </div>
-        {d.puntos.length > 0 && <PuntosClave puntos={d.puntos} />}
-      </section>
       {(b.usos || b.apartados?.length > 0) && (
         <section aria-labelledby="uso">
           <CabeceraGrupo id="uso">Cómo se usa</CabeceraGrupo>
           {b.usos && (
             <div className="rejilla" style={{ '--cols': 2 }}>
-              {[['Se dice', b.usos.dice, 'si'], ['Mejor evitar', b.usos.evita, 'no']].map(([t, u, k]) => u && (
+              {[['Se dice', b.usos.dice, 'si'], ['Se evita', b.usos.evita, 'no']].map(([t, u, k]) => u && (
                 <div key={k} className={`celda uso uso--${k}`}>
                   <p className="etq">{t}</p><p className="h3">{u.frase}</p><p className="peq">{u.nota}</p>
                 </div>
@@ -93,15 +85,15 @@ function Termino({ c, d }) {
             </div>
           )}
           {b.apartados?.length > 0 && (
-            <div className="rejilla" style={{ '--cols': b.apartados.length }}>
-              {b.apartados.map((a) => <div key={a.titulo} className="celda apartado"><h3 className="h4">{a.titulo}</h3><p className="peq">{a.texto}</p></div>)}
+            <div className="apartados">
+              {b.apartados.map((a) => <div key={a.titulo} className="apartado"><h3 className="h3">{a.titulo}</h3><p className="peq">{a.texto}</p></div>)}
             </div>
           )}
         </section>
       )}
       {b.comparacion?.length > 0 && (
         <section aria-labelledby="comparacion">
-          <CabeceraGrupo id="comparacion">No confundir</CabeceraGrupo>
+          <CabeceraGrupo id="comparacion">No confundir con</CabeceraGrupo>
           <ul className="rejilla" style={{ '--cols': b.comparacion.length }}>
             {b.comparacion.map((x) => (
               <li key={x.titulo} className={`celda concepto${x.id === c.id ? ' es-activa' : ''}`} aria-current={x.id === c.id ? 'true' : undefined}>
@@ -269,7 +261,7 @@ function Recurso({ c, d }) {
       )}
       {b.a_quien_sirve?.length > 0 && (
         <section aria-labelledby="a-quien">
-          <CabeceraGrupo id="a-quien">A quién sirve</CabeceraGrupo>
+          <CabeceraGrupo id="a-quien">A quién le sirve</CabeceraGrupo>
           <div className="rejilla" style={{ '--cols': b.a_quien_sirve.length }}>
             {b.a_quien_sirve.map((a) => <div key={a.titulo} className="celda apartado"><h3 className="h4">{a.titulo}</h3><p className="peq">{a.texto}</p></div>)}
           </div>
@@ -277,7 +269,7 @@ function Recurso({ c, d }) {
       )}
       {b.alcance?.length > 0 && (
         <section aria-labelledby="alcance">
-          <CabeceraGrupo id="alcance">Alcance</CabeceraGrupo>
+          <CabeceraGrupo id="alcance">Quién lo publica</CabeceraGrupo>
           <div className="rejilla" style={{ '--cols': b.alcance.length }}>
             {b.alcance.map((a) => <div key={a.titulo} className="celda apartado"><h3 className="h4">{a.titulo}</h3><p className="peq">{a.texto}</p></div>)}
           </div>

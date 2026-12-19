@@ -382,9 +382,12 @@ a.fuente__texto:hover .peq-d { text-decoration: underline; }
 .opcion .etq { color: var(--texto-2); }
 .opcion input { accent-color: var(--fuerte); width: 16px; height: 16px; margin: 0; }
 .opcion--vacia { opacity: 0.4; }
-.filtros__activos .etiquetas { padding: var(--e3) var(--margen-panel); min-height: 48px; align-items: center; }
-.filtros__acciones { position: sticky; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--borde); background: var(--base); }
-.filtros__acciones .boton { min-height: 52px; border: 0; }
+.filtros__pie { position: sticky; bottom: 0; background: var(--enf); color: var(--base); }
+.filtros__aviso { padding: var(--e3) var(--margen-panel); display: flex; flex-direction: column; gap: var(--e1); }
+.filtros__activos .etiquetas { padding: var(--e3) var(--margen-panel); align-items: center; }
+.filtros__acciones { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--borde); background: var(--base); }
+.filtros__acciones .boton { min-height: 44px; border: 0; }
+.filtros__acciones .boton--secundario { background: var(--base); }
 
 .vista-previa { display: flex; flex-direction: column; min-height: 100%; }
 .vista-previa__cab { padding: var(--e4) var(--margen-panel); display: flex; flex-direction: column; gap: var(--e2); border-bottom: 1px solid var(--borde); }
@@ -500,3 +503,14 @@ a.fuente__texto:hover .peq-d { text-decoration: underline; }
   .indice__letra { flex: 0 0 40px; }
   .cards .celda, .rejilla .celda { min-width: 0; }
 }
+
+.etiqueta--invertida { background: var(--base); color: var(--fuerte); border-color: var(--base); }
+.desplegable__plegable { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 250ms var(--curva); }
+.desplegable.es-abierto .desplegable__plegable { grid-template-rows: 1fr; }
+.desplegable__plegable > fieldset { min-height: 0; overflow: hidden; }
+.desplegable:not(.es-abierto) .desplegable__opciones { padding: 0; border: 0; }
+.relacionados-panel li { border-bottom: 1px solid var(--borde); }
+.relacionado-panel { display: flex; gap: var(--e3); align-items: center; padding: var(--e2) var(--margen-panel); text-decoration: none; color: inherit; }
+.relacionado-panel:hover { background: var(--sup); }
+.relacionado-panel__textos { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.relacionado-panel__textos .nota { color: var(--texto-2); }
