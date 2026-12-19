@@ -87,6 +87,21 @@ export function UIProvider({ children }) {
     }
   }, [location.pathname])
 
+  // Al llegar a otra página con el panel abierto, el panel pasa a la pestaña que corresponde:
+  // Filtros en los listados, Información en fichas y aspectos, y se cierra en Inicio (solo tiene Búsqueda).
+  // Se aplica una vez por página, cuando la página ya ha declarado su contexto.
+  const paginaAplicada = useRef(location.pathname)
+  useEffect(() => {
+    if (paginaAplicada.current === location.pathname) return
+    paginaAplicada.current = location.pathname
+    setPanel((p) => {
+      if (!p.abierto) return p
+      if (pagina.contexto === 'listado') return { ...p, pestana: 'filtros' }
+      if (pagina.contexto === 'ficha') return { ...p, pestana: 'info' }
+      return { ...p, abierto: false }
+    })
+  }, [pagina]) // eslint-disable-line react-hooks/exhaustive-deps
+
   // Escape cierra el menú desplegado en móvil
   useEffect(() => {
     if (!menu || !window.matchMedia('(max-width: 767px)').matches) return
