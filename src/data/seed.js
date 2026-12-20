@@ -87,6 +87,7 @@ export const organizaciones = [
   { id: 'triangulo', nombre: 'Fundación Triángulo', tipo: 'asociación', web: 'https://fundaciontriangulo.org', ambito_id: 'espana' },
   { id: 'independiente', nombre: 'Producción independiente', tipo: 'medio', web: null, ambito_id: 'espana' },
   { id: 'myros', nombre: 'Colectivo MYROS', tipo: 'colectivo', web: null, ambito_id: 'espana' },
+  { id: 'migualdad', nombre: 'Ministerio de Igualdad', tipo: 'organismo público', web: 'https://www.igualdad.gob.es', ambito_id: 'espana' },
 ]
 
 export const fuentes = [
@@ -357,6 +358,32 @@ const temas = [
       { texto: 'No lo cuentes a nadie sin su permiso.' },
       { texto: 'Busca apoyo también para ti.', enlace: 'chrysallis' },
     ], { fuentes: ['web-chrysallis'] }),
+  // Temas añadidos el 20/12/2026 (ejemplo MYROS, revisar antes de publicar)
+  tema('nombre-en-el-trabajo-sin-cambiar-el-dni', 'Tu nombre en el trabajo sin cambiar el DNI', 'Qué puedes pedir a tu empresa aunque aún no hayas hecho el cambio registral.', 'Qué puedes pedir y a quién, aunque no hayas cambiado el DNI.',
+    ['derechos', 'espacios'], ['lo-vivo-yo', 'trabajo-con-ello'], 6, 'Derechos y trámites', [
+      { texto: 'Puedes pedir tu nombre en el correo, la tarjeta y los directorios internos.' },
+      { texto: 'Las nóminas y contratos siguen el nombre registral hasta que lo cambies.' },
+      { texto: 'Muchas empresas tienen un protocolo; pregunta a recursos humanos.' },
+    ]),
+  tema('documentos-despues-del-cambio', 'Qué documentos actualizar después del cambio', 'Lista ordenada de lo que conviene cambiar cuando ya tienes la resolución.', 'Lista ordenada de lo que conviene cambiar después.',
+    ['derechos'], ['lo-vivo-yo'], 5, 'Derechos y trámites', [
+      { texto: 'Primero DNI y pasaporte: el resto suele pedirlos.' },
+      { texto: 'Después tarjeta sanitaria, banco y Seguridad Social.' },
+      { texto: 'Por último títulos académicos y suscripciones.', enlace: 'el-dia-que-cambie-el-dni' },
+    ]),
+  tema('como-explicarlo-a-quien-no-lo-conoce', 'Cómo explicarlo a quien no lo conoce', 'Frases sencillas para explicar qué significa ser trans sin entrar en debates.', 'Frases sencillas para explicarlo sin entrar en debates.',
+    ['explicar', 'entender'], ['acompano', 'quiero-entender'], 5, 'Entender y nombrar', [
+      { texto: 'Empieza por lo que la persona ya conoce: un nombre y un trato.' },
+      { texto: 'Separa identidad, expresión y orientación.', enlace: 'identidad-expresion-y-orientacion' },
+      { texto: 'No hace falta tener todas las respuestas.' },
+    ]),
+  tema('bienestar-emocional', 'Cuidar el bienestar emocional', 'Señales de alerta, recursos de apoyo y cómo pedir ayuda.', 'Señales de alerta y dónde pedir ayuda.',
+    ['cuerpo', 'acompanar'], ['lo-vivo-yo', 'acompano'], 7, 'Bienestar y apoyo', [
+      { texto: 'El rechazo del entorno pesa más que ser trans en sí.' },
+      { texto: 'Hablar con alguien de confianza ya es un paso.' },
+      { texto: 'El 028 atiende todos los días, a cualquier hora.' },
+    ]),
+
 ]
 
 // Historias de Personas y voces
@@ -413,6 +440,28 @@ const historias = [
     'Álex, 15 años', 'En el instituto', 'Adolescencia', 'lo-vivo-yo', 'texto', 6, ['nombrar', 'espacios'], [
       'Lo habló antes con su tutora.', 'El centro cambió las listas sin esperar al DNI.', 'Fue con una amistad el primer día.',
     ], { portada: true }),
+  // Historias añadidas el 20/12/2026 (ejemplo MYROS, revisar antes de publicar)
+  historia('volver-a-casa-por-navidad', '«Volver a casa por Navidad»', 'Sara, 31 años, cuenta su primera cena familiar después de contarlo.',
+    'Sara, 31 años', 'Fiestas en familia', 'Edad adulta', 'lo-vivo-yo', 'texto', 6, ['contar', 'acompanar'], [
+      'Avisó antes a su hermana para no llegar sola.', 'Hubo silencios, pero nadie se fue.', 'Al año siguiente ya la llamaban por su nombre sin pensarlo.',
+    ]),
+  historia('mi-alumne-me-corrigio', '«Mi alumne me corrigió y le di las gracias»', 'Javier, 45 años, profesor de FP, cuenta qué aprendió al equivocarse.',
+    'Javier, 45 años', 'Profesor de FP', 'Edad adulta', 'trabajo-con-ello', 'audio', 8, ['nombrar', 'espacios'], [
+      'Se equivocó con el pronombre delante de la clase.', 'Pidió perdón en una frase y siguió.', 'Después revisó cómo pasaba lista.',
+    ]),
+  historia('lo-supe-a-los-cuarenta', '«Lo supe a los cuarenta»', 'Elena, 47 años, cuenta cómo fue descubrirse tarde.',
+    'Elena, 47 años', 'Transición en la madurez', 'Edad adulta', 'lo-vivo-yo', 'texto-audio', 10, ['descubrir', 'contar'], [
+      'Durante años no tuvo palabras para lo que sentía.', 'Un foro le dio las primeras.', 'Empezar tarde no le quitó nada.',
+    ], { portada: true }),
+  historia('el-uniforme-del-equipo', '«El uniforme del equipo»', 'Hugo, 17 años, cuenta cómo volvió a jugar al fútbol.',
+    'Hugo, 17 años', 'Deporte', 'Adolescencia', 'lo-vivo-yo', 'texto', 5, ['espacios', 'derechos'], [
+      'Dejó el equipo un año por el vestuario.', 'El club cambió la ficha sin pedir papeles.', 'Su entrenador habló con el grupo antes que él.',
+    ]),
+  historia('aprendi-con-mi-nieta', '«Aprendí con mi nieta»', 'Rosa, 72 años, cuenta cómo entendió lo que vivía su nieta.',
+    'Rosa, 72 años', 'Abuela', 'Más de 50 años', 'acompano', 'audio', 7, ['acompanar', 'entender'], [
+      'Al principio pensó que era una etapa.', 'Leyó con su nieta, no a escondidas.', 'Ahora es quien corrige al resto en las comidas.',
+    ]),
+
 ]
 
 // Recursos externos
@@ -476,6 +525,32 @@ const recursos = [
     'Podcast', 'independiente', 'espana', '2026-01-01', 'audio', ['contar', 'entender'], ['lo-vivo-yo', 'quiero-entender'], [
       'Episodios sueltos, sin orden obligatorio.', 'Habla de trabajo, familia y cultura.', 'Se escucha sin registro.',
     ], { card: 'Producción independiente', publico: 'Cualquier persona', modalidad: 'Audio' }),
+  // Recursos añadidos el 20/12/2026 (ejemplo MYROS: comprobar enlaces antes de publicar)
+  recurso('linea-028', 'Línea 028', 'Teléfono gratuito y confidencial de información y apoyo para personas LGTBI y su entorno.',
+    'Servicio', 'migualdad', 'espana', '2026-03-01', 'presencial', ['acompanar', 'cuerpo'], ['lo-vivo-yo', 'acompano'], [
+      'Atiende todos los días, las 24 horas.', 'Es gratuito y no deja rastro en la factura.', 'También atiende por chat.',
+    ], { card: 'Teléfono y chat 24 horas', publico: 'Personas LGTBI y su entorno', modalidad: 'Teléfono y chat' }),
+  recurso('protocolo-laboral-modelo', 'Protocolo laboral para la diversidad', 'Modelo de protocolo para empresas: nombre de uso, espacios y prevención del acoso.',
+    'Protocolo', 'felgtbi', 'espana', '2026-02-15', 'pdf', ['espacios', 'derechos'], ['trabajo-con-ello'], [
+      'Define cómo cambiar el nombre en sistemas internos.', 'Recoge el uso de vestuarios y baños.', 'Incluye un circuito para quejas.',
+    ], { card: 'Modelo para empresas', url: 'https://felgtbi.org', publico: 'Empresas y equipos de personas', aplica: 'Empresas' }),
+  recurso('guia-de-salud-trans', 'Guía de salud trans', 'Qué ofrece la sanidad pública y cómo prepararse para la primera consulta.',
+    'Guía', 'triangulo', 'espana', '2026-02-20', 'pdf', ['cuerpo'], ['lo-vivo-yo', 'trabajo-con-ello'], [
+      'Explica el circuito desde atención primaria.', 'Diferencia lo que cambia por comunidad.', 'Incluye preguntas para llevar a consulta.',
+    ], { url: 'https://fundaciontriangulo.org', publico: 'Personas trans y profesionales sanitarios' }),
+  recurso('guia-para-docentes', 'Guía para docentes', 'Pautas para acompañar a alumnado trans en el aula y en el centro.',
+    'Guía', 'chrysallis', 'espana', '2026-03-01', 'pdf', ['espacios', 'nombrar'], ['trabajo-con-ello'], [
+      'Cómo pasar lista sin exponer a nadie.', 'Qué hacer ante comentarios en clase.', 'Cómo coordinarse con la familia.',
+    ], { url: 'https://chrysallis.org', publico: 'Profesorado' }),
+  recurso('grupo-de-familias-en-linea', 'Grupo de familias en línea', 'Encuentros mensuales por videollamada para familias que acompañan.',
+    'Asociación', 'chrysallis', 'espana', '2026-02-10', 'web', ['acompanar'], ['acompano'], [
+      'Un encuentro al mes, sin compromiso.', 'Se puede escuchar sin hablar.', 'Lo moderan familias con experiencia.',
+    ], { card: 'Encuentros por videollamada', url: 'https://chrysallis.org', publico: 'Familias', modalidad: 'En línea' }),
+  recurso('voces-trans-podcast', 'Voces trans', 'Podcast de entrevistas a personas trans de distintas edades y lugares.',
+    'Podcast', 'independiente', 'espana', '2026-01-20', 'audio', ['contar', 'entender'], ['quiero-entender', 'lo-vivo-yo'], [
+      'Entrevistas de media hora.', 'Cada episodio, una persona y un tema.', 'Transcripción disponible.',
+    ], { card: 'Entrevistas', publico: 'Cualquier persona', modalidad: 'Audio' }),
+
 ]
 
 export const contenidos = [...historias, ...terminos, ...temas, ...recursos]

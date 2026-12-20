@@ -200,30 +200,31 @@ const PLURAL_TIPO = { Guía: 'Guías', Protocolo: 'Protocolos', Asociación: 'As
 const ORDEN_TIPO = ['Guía', 'Protocolo', 'Asociación', 'Servicio', 'Podcast']
 
 function Recursos({ lista, todos, hayFiltros }) {
-  const [params, setParams] = useSearchParams()
   const { setDialogo } = useUI()
+  // Las pestañas de tipo son una vista de la sección (como el selector de las historias), no un filtro:
+  // no cuentan en «Filtros», no se guardan en la dirección y se combinan con los filtros que haya.
+  const [tipo, setTipo] = useState(null)
   const tipos = [...new Set(todos.map((c) => c.recurso?.tipo_recurso).filter(Boolean))]
     .sort((a, b) => (ORDEN_TIPO.indexOf(a) + 1 || 99) - (ORDEN_TIPO.indexOf(b) + 1 || 99))
-  const elegir = (t) => setParams(escribirFiltros(params, { ...leerFiltros(params, 'recursos'), tipo: t ? [slug(t)] : [] }, 'recursos'))
+  const visibles = tipo ? lista.filter((c) => c.recurso?.tipo_recurso === tipo) : lista
+  const Pestana = ({ t, nombre, n }) => {
+    const activa = tipo === t
+    return (
+      <li><button type="button" className={`tipo-recurso${activa ? ' es-activa' : ''}`} aria-pressed={activa} onClick={() => setTipo(t)}>
+        <span className="peq tipo-recurso__sec">{nombre}</span><span className="h2">{n}</span>
+      </button></li>
+    )
+  }
   return (
     <>
-      {!hayFiltros && (
-        <ul className="tipos-recurso" aria-label="Tipos de recurso">
-          <li><button type="button" className="tipo-recurso es-activa" aria-pressed="true" onClick={() => elegir(null)}>
-            <span className="peq tipo-recurso__sec">Todos</span><span className="h2">{todos.length}</span>
-          </button></li>
-          {tipos.map((t) => (
-            <li key={t}><button type="button" className="tipo-recurso" aria-pressed="false" onClick={() => elegir(t)}>
-              <span className="peq tipo-recurso__sec">{PLURAL_TIPO[t] || t}</span>
-              <span className="h2">{todos.filter((c) => c.recurso?.tipo_recurso === t).length}</span>
-            </button></li>
-          ))}
-        </ul>
-      )}
-      {lista.length > 0 && (
+      <ul className="tipos-recurso" aria-label="Ver por tipo de recurso">
+        <Pestana t={null} nombre="Todos" n={lista.length} />
+        {tipos.map((t) => <Pestana key={t} t={t} nombre={PLURAL_TIPO[t] || t} n={lista.filter((c) => c.recurso?.tipo_recurso === t).length} />)}
+      </ul>
+      {visibles.length > 0 && (
         <section aria-labelledby="t-recursos">
-          <CabeceraGrupo id="t-recursos">{hayFiltros ? 'Recursos' : 'Recursos comprobados'}</CabeceraGrupo>
-          <ListaCards items={lista} />
+          <CabeceraGrupo id="t-recursos">{tipo ? PLURAL_TIPO[tipo] || tipo : hayFiltros ? 'Recursos' : 'Recursos comprobados'}</CabeceraGrupo>
+          <ListaCards items={visibles} />
         </section>
       )}
       {!hayFiltros && (
