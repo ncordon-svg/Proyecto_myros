@@ -298,8 +298,7 @@ a.aspecto:hover { background: var(--sup); }
 section:last-child > .rejilla-cards > .rejilla-cards__celda[data-ultima] > .card { border-bottom: 0; }
 section:last-child > .preguntas > .pregunta:last-child,
 section:last-child > .dos-mitades,
-section:last-child > .aspectos--preparacion > li,
-section:last-child > .filas > :last-child { border-bottom: 0; }
+section:last-child > .aspectos--preparacion > li { border-bottom: 0; }
 
 .portada {
   min-height: 160px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--e1); color: var(--fuerte);
