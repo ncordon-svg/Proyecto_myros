@@ -85,6 +85,7 @@ const leerRecientes = () => { try { return JSON.parse(localStorage.getItem(RECIE
 
 function Busqueda() {
   const store = useDatos()
+  const { setDialogo } = useUI()
   const [q, setQ] = useState('')
   const [ambito, setAmbito] = useState('todo')
   const [recientes, setRecientes] = useState(leerRecientes)
@@ -189,8 +190,8 @@ function Busqueda() {
           ) : (
             <>
               <div className="mensaje">
-                <p className="peq-d">Sin coincidencias para «{q}»</p>
-                <p className="peq">Revisa la ortografía o prueba con un término más general.</p>
+                <p className="peq-d">Aún no tenemos nada sobre «{q}»</p>
+                <p className="peq">{sugerencia ? 'Quizá buscabas otra palabra parecida.' : 'Prueba con otras palabras, mira lo más buscado o cuéntanos qué te falta.'}</p>
               </div>
               {sugerencia && (
                 <>
@@ -200,7 +201,15 @@ function Busqueda() {
                   </button>
                 </>
               )}
-              <Link to="/glosario-trans" className="boton boton--ancho">Explorar el Glosario Trans</Link>
+              {!sugerencia && (
+                <>
+                  <CabeceraGrupo compacta enfasis nivel={3}>Lo más buscado</CabeceraGrupo>
+                  <ul className="sugerencias">
+                    {masBuscado.map((c) => <li key={c.id}><Sugerencia {...sig()} c={c} icono={c.tipo === 'termino' ? BookOpen : Search} onElegir={guardar} /></li>)}
+                  </ul>
+                </>
+              )}
+              <button type="button" className="boton boton--ancho" onClick={() => setDialogo('contacto')}>Proponer un tema</button>
             </>
           )}
         </div>

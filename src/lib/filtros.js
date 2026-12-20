@@ -143,11 +143,13 @@ export function nombreValor(seccionId, clave, v, store) {
 }
 export const nombreCampo = (seccionId, clave) => campoTodo(seccionId, clave)?.nombre ?? clave
 
-// Datos de un contenido según los campos de filtro de su sección (pestaña Información del panel)
+// Datos de un contenido según los campos de filtro de su sección (pestaña Información del panel).
+// Solo los campos con valor real: los de demostración (valoresDemo) sirven para filtrar, pero
+// enseñarlos daba datos contradictorios (F-06 de la auditoría del 20/12).
 export function datosFiltro(c, store) {
   return camposDe(c.seccion_id).map((def) => {
-    const ids = valoresDe(def, c, store)
-    const textos = ids.map((v) => def.opciones.find((t) => idOpcion(def, t, store) === v) ?? v)
-    return { campo: def, textos: textos.length ? textos : def.clave === 'perspectiva' ? ['Todas'] : [] }
-  })
+    const reales = valoresReales(def, c, store)
+    const textos = reales?.length ? reales : def.clave === 'perspectiva' ? ['Todas'] : []
+    return { campo: def, textos }
+  }).filter((d) => d.textos.length)
 }

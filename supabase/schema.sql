@@ -98,6 +98,7 @@ create table historias (
   momento_vital text,                 -- etapa: filtro propio de la sección
   perspectiva_narradora_id text references perspectivas,
   portada boolean not null default false,
+  duracion_audio integer,             -- minutos del audio, si lo hay (la lectura va en contenidos.tiempo_lectura)
   narrativa jsonb not null default '[]',
   cita jsonb,
   preguntas jsonb not null default '[]',

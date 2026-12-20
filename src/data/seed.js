@@ -198,7 +198,7 @@ const temas = [
     ], {
       destacado: true, fecha: '2026-03-02', nota: 'Plazos revisados con la fuente oficial.', fuentes: ['ley-4-2023', 'rectificacion-registral'],
       pasos: [
-        { titulo: 'Reúne los papeles', plazo: 'Antes de ir', texto: 'Necesitas tu DNI en vigor y pedir cita en el Registro Civil. No hace falta informe médico ni haber seguido ningún tratamiento.' },
+        { titulo: 'Reúne los papeles', plazo: 'Antes de ir', texto: 'Necesitas tu DNI en vigor y pedir cita en el Registro Civil de tu domicilio.' },
         { titulo: 'Presenta la solicitud', plazo: 'El primer día', texto: 'Rellenas el formulario en el Registro Civil con el sexo registral y el nombre que quieres. Puedes ir con alguien de confianza.' },
         { titulo: 'Ratifica tu decisión', plazo: 'Antes de 3 meses', texto: 'El Registro te cita de nuevo para confirmar la solicitud. Es una firma: nadie te pide que te expliques.' },
         { titulo: 'Recibe la resolución', plazo: 'Hasta 1 mes más', texto: 'Cuando el cambio conste en el Registro, pide cita para renovar el DNI. El número sigue siendo el mismo.' },
@@ -214,9 +214,8 @@ const temas = [
         { titulo: 'Después del registro', texto: 'Con la resolución puedes renovar el DNI y pedir el cambio en el resto de documentos: pasaporte, tarjeta sanitaria, títulos y cuentas.' },
       ],
       preguntas: [
-        { pregunta: '¿Necesito un informe médico?', respuesta: 'No. Desde 2023 no se exige ningún informe ni tratamiento.', perspectiva: 'lo-vivo-yo' },
         { pregunta: '¿Puede hacerlo mi hija de 14 años?', respuesta: 'Sí, con la asistencia de sus representantes legales.', perspectiva: 'acompano' },
-        { pregunta: '¿Cuánto cuesta?', respuesta: 'El trámite en el Registro Civil es gratuito. Renovar el DNI tiene la tasa habitual.' },
+        { pregunta: '¿Y si quiero volver atrás?', respuesta: 'La ley permite revertir el cambio pasados seis meses desde la resolución, con el mismo procedimiento.', perspectiva: 'lo-vivo-yo' },
         { pregunta: '¿Puedo cambiar solo el nombre?', respuesta: 'Sí. Puedes pedir el cambio de nombre sin cambiar el sexo registral.' },
       ],
     }),
@@ -263,16 +262,16 @@ const historia = (id, titulo, que_es, persona, contexto, etapa, perspectiva, for
   id, seccion_id: 'voces', titulo, que_es, resumen_card: que_es, formato_id: formato, tiempo_lectura: tiempo,
   ambito_id: 'espana', fecha_publicacion: extra.fecha || '2026-01-25', fecha_revision: '2026-03-01', destacado: !!extra.destacado, recomendado: !!extra.recomendado,
   nota_novedad: null, aspectos, perspectivas: [perspectiva], puntos, fuentes: extra.fuentes || [],
-  detalle: { persona, contexto, momento_vital: etapa, perspectiva_narradora_id: perspectiva, portada: !!extra.portada, anonimizada: true, consentimiento: true,
+  detalle: { persona, contexto, momento_vital: etapa, perspectiva_narradora_id: perspectiva, portada: !!extra.portada, duracion_audio: extra.duracion_audio || null, anonimizada: true, consentimiento: true,
     narrativa: extra.narrativa || [], cita: extra.cita || null, preguntas: extra.preguntas || [] },
 })
 
 const historias = [
   historia('el-dia-que-cambie-el-dni', '«El día que cambié el DNI»', 'Noa, 27 años, cuenta cómo fue el trámite, qué le sorprendió y qué haría distinto.',
-    'Noa, 27 años', 'Trámites', 'Juventud', 'lo-vivo-yo', 'texto-audio', 8, ['derechos', 'nombrar', 'contar'], [
+    'Noa, 27 años', 'Trámites', 'Juventud', 'lo-vivo-yo', 'texto-audio', 5, ['derechos', 'nombrar', 'contar'], [
       'La cita en el Registro Civil fue más corta de lo que esperaba.', 'Lo difícil fueron los meses de espera.', 'Recoger el DNI nuevo fue un día normal, y eso le gustó.',
     ], {
-      destacado: true, portada: true, fecha: '2026-03-15', fuentes: ['entrevista-noa', 'ley-4-2023'],
+      destacado: true, portada: true, duracion_audio: 12, fecha: '2026-03-15', fuentes: ['entrevista-noa', 'ley-4-2023'],
       narrativa: [
         { cuando: 'Enero', titulo: 'La cita', texto: 'Llevaba semanas imaginando preguntas incómodas y no hubo ninguna. Firmé, me dieron un papel y salí a la calle sin saber muy bien qué hacer.' },
         { cuando: 'De febrero a abril', titulo: 'La espera', texto: 'Lo difícil fueron los meses de en medio: seguía enseñando un carné con un nombre que ya no era el mío.' },

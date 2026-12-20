@@ -177,10 +177,10 @@ function Voces({ s, lista, hayFiltros }) {
     <>
       {destacada && (
         <section aria-labelledby="t-destacada">
-          <CabeceraGrupo id="t-destacada">Historias</CabeceraGrupo>
+          <CabeceraGrupo id="t-destacada">Historia destacada</CabeceraGrupo>
           <div className="dos-mitades historia-destacada">
-            <Portada />
-            <Destacado etiqueta="Historia destacada" titulo={destacada.titulo} texto={destacada.que_es} nivel={3}
+            <Portada cita={destacada.historia?.cita?.texto} inicial={destacada.historia?.persona?.[0]} />
+            <Destacado etiqueta={destacada.historia?.persona} titulo={destacada.titulo} texto={destacada.que_es} nivel={3}
               accion={<Link to={rutaFicha(destacada)} className="boton">Leer la historia</Link>}
               nota={[destacada.formato?.nombre, destacada.tiempo_lectura && `${destacada.tiempo_lectura} min`].filter(Boolean).join(' · ')} />
           </div>

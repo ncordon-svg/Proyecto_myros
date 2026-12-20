@@ -24,7 +24,7 @@ export function seedTables() {
     terminos: porSeccion('glosario').map((c) => ({ contenido_id: c.id, variantes: c.detalle.variantes, cuerpo: c.detalle.cuerpo })),
     temas: porSeccion('informacion').map((c) => ({ contenido_id: c.id, ...pick(c.detalle, ['grupo', 'pasos', 'desarrollo', 'preguntas_frecuentes']) })),
     historias: porSeccion('voces').map((c) => ({ contenido_id: c.id, ...pick(c.detalle,
-      ['persona', 'contexto', 'momento_vital', 'perspectiva_narradora_id', 'portada', 'narrativa', 'cita', 'preguntas', 'anonimizada', 'consentimiento']) })),
+      ['persona', 'contexto', 'momento_vital', 'perspectiva_narradora_id', 'portada', 'duracion_audio', 'narrativa', 'cita', 'preguntas', 'anonimizada', 'consentimiento']) })),
     recursos: porSeccion('recursos').map((c) => ({ contenido_id: c.id, ...pick(c.detalle,
       ['tipo_recurso', 'organizacion_id', 'url_origen', 'fecha_ultima_comprobacion', 'documento_aplica_a', 'documento_fecha', 'documento_url_pdf', 'publico', 'modalidad', 'cuerpo']) })),
     contenido_aspectos: d.contenidos.flatMap((c) => c.aspectos.map((a, i) => ({ contenido_id: c.id, aspecto_id: a, orden: i + 1 }))),

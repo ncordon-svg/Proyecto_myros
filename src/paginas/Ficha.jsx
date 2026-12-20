@@ -4,7 +4,7 @@ import { Link, useParams, useSearchParams } from 'react-router'
 import { ArrowUpRight, FileText, Image as IconoImagen, Play, Quote } from 'lucide-react'
 import { useDatos, useDetalle, usePagina } from '../estado.jsx'
 import { CabeceraGrupo, Encabezado, Esqueleto, ErrorCarga, Preguntas, PuntosClave, Relaciones, relacionesDe } from '../componentes/base.jsx'
-import { HistoriaCard, Portada } from '../componentes/cards.jsx'
+import { HistoriaCard } from '../componentes/cards.jsx'
 import { dos, mesAno } from '../lib/texto.js'
 import { EXTRA, VERSIONES, versionDe } from '../lib/detalle-extra.js'
 import NoEncontrada from './NoEncontrada.jsx'
@@ -94,8 +94,9 @@ function Medio({ m, grande }) {
   const Ico = m.tipo === 'video' ? Play : IconoImagen
   return (
     <figure className={`medio${grande ? ' medio--grande' : ''}`}>
-      <div className="medio__lienzo" role="img" aria-label={`${m.tipo === 'video' ? 'Vídeo' : 'Imagen'}: ${m.titulo}`}>
-        <Ico size={grande ? 48 : 32} strokeWidth={1} aria-hidden="true" />
+      <div className="medio__lienzo" role="img" aria-label={`${m.tipo === 'video' ? 'Vídeo' : 'Imagen'} en preparación: ${m.titulo}`}>
+        <Ico size={grande ? 32 : 24} strokeWidth={1} aria-hidden="true" />
+        <span className="etq">{m.tipo === 'video' ? 'Vídeo' : 'Imagen'} en preparación</span>
       </div>
       <figcaption className="medio__pie"><span className="peq-d">{m.titulo}</span><span className="etq">{m.detalle}</span></figcaption>
     </figure>
@@ -230,13 +231,12 @@ function Historia({ c, d, breve, medios }) {
     .slice(0, 3)
   return (
     <>
-      {medios.length > 0 && d.portada && <Portada alta />}
       {medios.length > 0 && audio && (
         <button type="button" className="reproductor" aria-disabled="true" aria-describedby="audio-nota" onClick={(e) => e.preventDefault()}>
           <span className="reproductor__boton" aria-hidden="true"><Play size={16} /></span>
           <span className="peq-d">Escuchar la historia</span>
           <span className="reproductor__pista" aria-hidden="true"><i /></span>
-          <span className="etq reproductor__tiempo">{c.tiempo_lectura} min</span>
+          <span className="etq reproductor__tiempo">{d.duracion_audio ?? c.tiempo_lectura} min</span>
           <span id="audio-nota" className="solo-lector">El audio está en preparación. Mientras tanto, puedes leer la historia.</span>
         </button>
       )}

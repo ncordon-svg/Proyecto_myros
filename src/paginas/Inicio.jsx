@@ -56,7 +56,7 @@ export default function Inicio() {
         <CabeceraGrupo id="novedades">Novedades</CabeceraGrupo>
         <div className="novedades">
           <article className="novedades__destacada" data-tema={destacada.seccion.color}>
-            <Portada cuadricula />
+            <Portada cita={destacada.historia?.cita?.texto} inicial={destacada.titulo.replace(/^«/, '')[0]} />
             <Destacado
               etiqueta={`${TIPO_NOMBRE[destacada.tipo]} nueva · ${diaMes(destacada.fecha_publicacion)}`}
               titulo={destacada.titulo} texto={destacada.que_es} nivel={3}
@@ -112,17 +112,34 @@ export default function Inicio() {
           ))}
         </ul>
         <ul className="aspectos aspectos--preparacion">
-          {enPreparacion.map((a) => (
-            <li key={a.id} className="aspecto aspecto--borrador" aria-disabled="true">
-              <span className="aspecto__cifra"><span className="etq aspecto__num">{numero(a)}</span></span>
-              <span className="aspecto__cuerpo"><span className="peq-d">{a.nombre}</span></span>
-              <span className="etq aspecto__pie">En preparación</span>
-            </li>
-          ))}
+          {enPreparacion.map((a) => {
+            const salida = salidaAspecto(store, a)
+            return (
+              <li key={a.id}>
+                <Link to={salida.ruta} className="aspecto aspecto--borrador">
+                  <span className="aspecto__cifra"><span className="etq aspecto__num">{numero(a)}</span></span>
+                  <span className="aspecto__cuerpo"><span className="peq-d">{a.nombre}</span></span>
+                  <span className="etq aspecto__pie">En preparación<br />{salida.texto}</span>
+                </Link>
+              </li>
+            )
+          })}
         </ul>
       </section>
     </>
   )
+}
+
+// Aspecto en preparación: lleva a lo que ya hay publicado sobre él (la sección con más contenidos,
+// filtrada por el aspecto) o, si aún no hay nada, a Información (F-01 de la auditoría del 20/12).
+function salidaAspecto(store, a) {
+  const cs = store.contenidos.filter((c) => c.aspectos.includes(a.id))
+  if (!cs.length) return { ruta: '/informacion', texto: 'Ver Información' }
+  const porSeccion = {}
+  for (const c of cs) porSeccion[c.seccion_id] = (porSeccion[c.seccion_id] || 0) + 1
+  const [id] = Object.entries(porSeccion).sort((x, y) => y[1] - x[1])[0]
+  const s = store.secciones.find((x) => x.id === id)
+  return { ruta: `/${s.slug}?aspecto=${a.id}`, texto: `Ver ${cs.length === 1 ? 'el que ya hay' : `los ${cs.length} que ya hay`}` }
 }
 
 function resumenAspecto(store, a) {

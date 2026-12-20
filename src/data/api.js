@@ -33,7 +33,7 @@ export async function cargarCatalogo() {
     cAspectos, cPerspectivas, relaciones, loEsencial, loEsencialFuentes, terminos] = await Promise.all(nombres.map((n) =>
     n === 'terminos' ? leer(n, { columnas: 'contenido_id, variantes' }) : leer(n)))
   const [historias, recursos, temas, puntosAspecto] = await Promise.all([
-    leer('historias', { columnas: 'contenido_id, persona, contexto, momento_vital, perspectiva_narradora_id, portada' }),
+    leer('historias', { columnas: 'contenido_id, persona, contexto, momento_vital, perspectiva_narradora_id, portada, cita' }),
     leer('recursos', { columnas: 'contenido_id, tipo_recurso, organizacion_id, url_origen, fecha_ultima_comprobacion, publico, modalidad' }),
     leer('temas', { columnas: 'contenido_id, grupo, pasos' }),
     supabase

@@ -38,7 +38,7 @@ export function SelectorPerspectiva({ valor, onCambio }) {
   const store = useDatos()
   return (
     <div className="selector-perspectiva" role="group" aria-label="Ver como (opcional)">
-      <p className="selector-perspectiva__pregunta" aria-hidden="true"><span className="etq">Ver como</span><span className="nota">Opcional</span></p>
+      <p className="selector-perspectiva__pregunta" aria-hidden="true"><span className="etq">Ver como</span><span className="nota">Elige una para ver primero lo tuyo (opcional)</span></p>
       {store.perspectivas.map((p) => (
         <button key={p.id} type="button" className={`perspectiva${valor === p.id ? ' es-activa' : ''}`} aria-pressed={valor === p.id}
           onClick={() => onCambio(valor === p.id ? null : p.id)}>

@@ -21,6 +21,7 @@ export default function Aspecto() {
   const publicados = store.aspectos.filter((x) => x.estado === 'publicado')
   const siguiente = publicados[(publicados.indexOf(a) + 1) % publicados.length]
   const total = grupos.reduce((n, g) => n + g.cs.length, 0)
+  const vistos = grupos.reduce((n, g) => n + Math.min(g.cs.length, MAX[g.s.id]), 0)
 
   return (
     <>
@@ -45,14 +46,14 @@ export default function Aspecto() {
             ? <div className="rejilla-cards" style={{ '--cols': 2 }}>{cs.slice(0, MAX[s.id]).map((c) => <HistoriaCard key={c.id} c={c} abre="ficha" conPortada={false} />)}</div>
             : <ListaCards items={cs.slice(0, MAX[s.id])} abre="ficha" />}
           <Link to={`/${s.slug}?aspecto=${a.id}`} className="ver-todos">
-            <span className="peq-d">Ir a {s.nombre}</span><span className="peq" aria-hidden="true">→</span>
+            <span className="peq-d">{cs.length > MAX[s.id] ? `Ver los ${cs.length} de ${s.nombre}` : `Ir a ${s.nombre}`}</span><span className="peq" aria-hidden="true">→</span>
           </Link>
         </section>
       ))}
       <div className="cierre-aspecto">
         <div className="cierre-aspecto__resumen">
           <p className="cuerpo">Esto es todo sobre {a.nombre}</p>
-          <p className="peq">{le ? 'Lo esencial y ' : ''}{plural(total, 'contenido', 'contenidos')}, repartidos en {plural(grupos.length, 'sección', 'secciones')}. No hace falta que busques en más sitios.</p>
+          <p className="peq">{le ? 'Lo esencial y ' : ''}{plural(total, 'contenido', 'contenidos')}, repartidos en {plural(grupos.length, 'sección', 'secciones')}{vistos < total ? `: aquí tienes ${vistos} y el resto, en «Ver los…» de cada sección` : ''}. No hace falta que busques en más sitios.</p>
         </div>
         {siguiente && (
           <Link to={`/aspectos/${siguiente.id}`} className="cierre-aspecto__siguiente">

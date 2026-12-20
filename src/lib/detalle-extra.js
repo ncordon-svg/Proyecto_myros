@@ -24,9 +24,9 @@ export const EXTRA = {
   'cambio-de-nombre-y-sexo-en-el-dni': {
     saber: [
       ['¿Me afecta?', 'Si tienes 16 años o más, o de 12 a 16 con autorización judicial.'],
-      ['¿Cuánto cuesta?', 'Es gratuito.'],
+      ['¿Cuánto cuesta?', 'El trámite es gratuito; renovar el DNI tiene la tasa habitual.'],
       ['¿Cuánto tarda?', 'De 1 a 6 meses, con una segunda comparecencia a los 3 meses.'],
-      ['¿Necesito informes médicos?', 'No. Desde 2023 basta con tu declaración.'],
+      ['¿Dónde se hace?', 'En el Registro Civil de tu domicilio, con cita previa.'],
       ['¿Y si me lo deniegan?', 'Puedes recurrir ante la Dirección General de Seguridad Jurídica.'],
       ['¿Qué cambia después?', 'DNI, pasaporte, tarjeta sanitaria y títulos, en cadena.'],
     ],
@@ -42,7 +42,7 @@ export const EXTRA = {
       ['¿Tiene contenido sensible?', 'Menciona un rechazo familiar, sin entrar en detalle.'],
       ['¿Cómo termina?', 'Con el DNI nuevo y el apoyo de su entorno.'],
       ['¿Qué le ayudó?', 'Una asociación local y su gente cercana.'],
-      ['¿Cuánto dura?', '5 minutos de lectura · audio de 12.'],
+      ['¿Cuánto dura?', '5 minutos de lectura; el audio, 12.'],
       ['¿Puedo contar la mía?', 'Sí, desde «Comparte tu historia».'],
     ],
     grupos: [
@@ -69,9 +69,9 @@ export const EXTRA = {
 
 export const VERSIONES = [['completa', 'Completa'], ['sin-medios', 'Sin medios'], ['breve', 'Breve']]
 
-// La versión sale de los datos; ?version= permite ver las otras en la demo.
+// ?version= elige otra versión; sin ella, todas abren igual (F-13 de la auditoría del 20/12).
 export function versionDe(id, pedida) {
   const e = EXTRA[id]
-  const natural = e?.principal || e?.grupos?.length ? 'completa' : e ? 'sin-medios' : 'breve'
-  return VERSIONES.some(([k]) => k === pedida) ? pedida : natural
+  // Todas las fichas se abren en «Completa»; sin medios se ve igual que «Sin medios».
+  return VERSIONES.some(([k]) => k === pedida) ? pedida : 'completa'
 }

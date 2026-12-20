@@ -2,7 +2,7 @@
 // abre="vista" abre la vista previa en el panel (listados); abre="ficha" lleva a la ficha (home, relacionados).
 // transparente: en Inicio la card no lleva fondo propio, solo el texto y los bordes de su sección.
 import { Link, useNavigate } from 'react-router'
-import { ArrowUpRight, Image } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import { rutaFicha, useDatos, useUI } from '../estado.jsx'
 import { Etiqueta, Medidor } from './base.jsx'
 import { mesAno } from '../lib/texto.js'
@@ -33,7 +33,7 @@ export function TerminoFila({ c, abre = 'vista', definicion, transparente }) {
         <Disparador c={c} abre={abre} className="h3 fila-termino__titulo">{c.titulo}</Disparador>
         <p className="peq fila-termino__def">{definicion || c.resumen_card}</p>
       </div>
-      <span className="fila-termino__cat"><Etiqueta solida>{store.aspecto[c.aspectos[0]]?.nombre}</Etiqueta></span>
+      <span className="fila-termino__cat"><Etiqueta>{store.aspecto[c.aspectos[0]]?.nombre}</Etiqueta></span>
     </article>
   )
 }
@@ -56,7 +56,7 @@ export function TemaCard({ c, abre = 'vista', transparente }) {
   )
 }
 
-export function HistoriaCard({ c, abre = 'vista', conPortada = true, transparente }) {
+export function HistoriaCard({ c, abre = 'vista', conPortada = false, transparente }) {
   const store = useDatos()
   const { vista } = useUI()
   const h = c.historia || {}
@@ -70,7 +70,7 @@ export function HistoriaCard({ c, abre = 'vista', conPortada = true, transparent
         </span>
         <Ir />
       </div>
-      {conPortada && h.portada && <Portada />}
+      {conPortada && h.portada && <Portada cita={h.cita?.texto} inicial={h.persona?.[0]} />}
       <div className="card__cuerpo">
         <Disparador c={c} abre={abre}>{c.titulo}</Disparador>
       </div>
@@ -104,10 +104,12 @@ export function RecursoCard({ c, abre = 'vista', transparente }) {
   )
 }
 
-// Contenido/Portada: en las secciones va sobre Superficie; en la novedad de Inicio, sobre la cuadrícula
-export const Portada = ({ alta, cuadricula, className = '' }) => (
-  <div className={`portada${alta ? ' portada--alta' : ''}${cuadricula ? ' portada--cuadricula' : ''} ${className}`} aria-hidden="true">
-    <Image size={16} /><span className="etq">Portada</span>
+// Contenido/Portada: mientras no haya fotografías, portada tipográfica sobre Superficie con la cita
+// de la historia (o la inicial de quien la cuenta). Ya no hay cuadrícula ni el rótulo «Portada»,
+// que parecían contenido sin terminar (F-07 de la auditoría del 20/12).
+export const Portada = ({ alta, cita, inicial, className = '' }) => (
+  <div className={`portada${alta ? ' portada--alta' : ''}${cita ? ' portada--cita' : ''} ${className}`} aria-hidden="true">
+    {cita ? <span className="h2 portada__cita">{cita}</span> : <span className="portada__inicial">{inicial}</span>}
   </div>
 )
 
@@ -129,7 +131,9 @@ export function ListaCards({ items, abre, cols = 2 }) {
 // Cards · Historias: tres columnas que se rellenan por orden (como en Figma)
 export function ColumnasHistorias({ items, abre, cols = 3 }) {
   const columnas = Array.from({ length: Math.min(cols, items.length) }, () => [])
-  items.forEach((c, i) => columnas[i % columnas.length].push(c))
+  const peso = columnas.map(() => 0)
+  // Cada historia va a la columna más corta, para que no quede una sola columna larga (F-12)
+  items.forEach((c) => { const i = peso.indexOf(Math.min(...peso)); columnas[i].push(c); peso[i] += 1 + (c.titulo.length > 34 ? 0.3 : 0) })
   return (
     <div className="columnas-historias" style={{ '--cols': columnas.length }}>
       {columnas.map((col, i) => (
