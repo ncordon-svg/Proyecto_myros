@@ -55,21 +55,24 @@ export default function Inicio() {
       <section aria-labelledby="novedades" id="seccion-novedades">
         <CabeceraGrupo id="novedades">Novedades</CabeceraGrupo>
         <div className="novedades">
+          {/* Novedad destacada (Figma: Entidad/Novedad · Destacada). Imagen=Con si la historia tiene portada; si no, Imagen=Sin */}
           <article className="novedades__destacada" data-tema={destacada.seccion.color}>
-            <Portada cita={destacada.historia?.cita?.texto} inicial={destacada.titulo.replace(/^«/, '')[0]} />
-            <Destacado
-              etiqueta={`${TIPO_NOMBRE[destacada.tipo]} nueva · ${diaMes(destacada.fecha_publicacion)}`}
-              titulo={destacada.titulo} texto={destacada.que_es} nivel={3}
-              accion={<Link to={rutaFicha(destacada)} className="boton">Leer la {TIPO_NOMBRE[destacada.tipo].toLowerCase()}</Link>}
-              nota={`${destacada.tiempo_lectura} min · ${store.perspectiva[destacada.perspectivas[0]]?.nombre || ''}`} />
+            {destacada.historia?.portada && <Portada cita={destacada.historia?.cita?.texto} inicial={destacada.titulo.replace(/^«/, '')[0]} />}
+            <div className="novedades__destacada-cuerpo">
+              <BloqueFecha iso={destacada.fecha_publicacion} />
+              <Destacado
+                etiqueta={<>{TIPO_NOMBRE[destacada.tipo]} nueva<span className="solo-lector"> · {destacada.seccion.nombre}</span></>}
+                titulo={destacada.titulo} texto={destacada.que_es} nivel={3}
+                accion={<Link to={rutaFicha(destacada)} className="boton">Leer la {TIPO_NOMBRE[destacada.tipo].toLowerCase()}</Link>}
+                nota={`${destacada.tiempo_lectura} min · ${store.perspectiva[destacada.perspectivas[0]]?.nombre || ''}`} />
+            </div>
           </article>
           <ul className="novedades__lista">
             {novedades.map((c) => (
-              <li key={c.id} className="novedad">
-                <span className="etq novedad__fecha">{diaMes(c.fecha_publicacion)}</span>
+              <li key={c.id} className="novedad" data-tema={c.seccion.color}>
+                <BloqueFecha iso={c.fecha_publicacion} />
                 <div className="novedad__cuerpo">
-                  <span className="nota-d seccion-color" data-tema={c.seccion.color}><i className="cuadro" aria-hidden="true" />{c.seccion.nombre}</span>
-                  <Link to={rutaFicha(c)} className="h3 novedad__titulo card__accion">{c.titulo}</Link>
+                  <Link to={rutaFicha(c)} className="h3 novedad__titulo card__accion"><span className="solo-lector">{c.seccion.nombre}: </span>{c.titulo}</Link>
                   <p className="peq">{c.nota_novedad}</p>
                 </div>
                 <ArrowUpRight size={16} aria-hidden="true" />
@@ -140,6 +143,18 @@ function salidaAspecto(store, a) {
   const [id] = Object.entries(porSeccion).sort((x, y) => y[1] - x[1])[0]
   const s = store.secciones.find((x) => x.id === id)
   return { ruta: `/${s.slug}?aspecto=${a.id}`, texto: `Ver ${cs.length === 1 ? 'el que ya hay' : `los ${cs.length} que ya hay`}` }
+}
+
+// Fecha en bloque a sangre con el color de la sección (Figma: Novedad · Fila y Destacada, campo «Fecha»).
+// Sustituye a la etiqueta de sección: el color del bloque y del texto ya dicen la sección.
+function BloqueFecha({ iso }) {
+  const [dia, mes] = diaMes(iso).split(' ')
+  return (
+    <time className="bloque-fecha" dateTime={iso}>
+      <span className="h2">{dia}</span>
+      <span className="etq">{mes}</span>
+    </time>
+  )
 }
 
 function resumenAspecto(store, a) {
