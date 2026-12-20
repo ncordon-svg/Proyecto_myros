@@ -2,6 +2,10 @@
 // del visitante anónimo, igual que en Supabase. Uso: npm run test:db
 import { readFileSync } from 'node:fs'
 import { PGlite } from '@electric-sql/pglite'
+import { contenidos } from '../src/data/seed.js'
+
+// El total sale de los datos, para no tener que cambiar la prueba cada vez que se añade un contenido
+const TOTAL = contenidos.length
 
 const read = (f) => readFileSync(new URL(`../supabase/${f}`, import.meta.url), 'utf8')
 const db = new PGlite()
@@ -17,14 +21,14 @@ try {
 } catch (e) { console.error("Error de SQL:", e.message); process.exit(1) } // se puede repetir sin duplicar
 
 const n = async (sql) => Number((await db.query(sql)).rows[0].n)
-ok(await n('select count(*) n from contenidos') === 41, 'hay 41 contenidos')
+ok(await n('select count(*) n from contenidos') === TOTAL, `hay ${TOTAL} contenidos`)
 ok(await n(`select count(*) n from contenidos c join secciones s on s.id = c.seccion_id where s.tipo_contenido = 'termino'`) === await n('select count(*) n from terminos'), 'cada término tiene su fila de detalle')
 ok(await n('select count(*) n from relaciones r left join contenidos c on c.id = r.destino_id where c.id is null') === 0, 'ninguna relación apunta a una ficha inexistente')
 ok(await n(`select count(*) n from puntos_clave where aspecto_id is not null`) === 12, '«Lo esencial» de 3 aspectos con 4 puntos')
 
 // Visitante anónimo
 await db.exec(`set role anon`)
-ok(await n('select count(*) n from contenidos') === 41, 'anon lee los contenidos publicados')
+ok(await n('select count(*) n from contenidos') === TOTAL, 'anon lee los contenidos publicados')
 await db.exec(`insert into mensajes (texto, pagina) values ('Falta la guía de Galicia, por favor.', '/recursos')`)
 ok(true, 'anon envía un mensaje de contacto')
 let leido = true
@@ -39,7 +43,7 @@ ok(!editado, 'anon no puede editar contenidos')
 await db.exec('reset role')
 await db.exec(`update contenidos set estado = 'borrador' where id = 'drag'`)
 await db.exec('set role anon')
-ok(await n('select count(*) n from contenidos') === 40, 'un borrador no se ve desde la web')
+ok(await n('select count(*) n from contenidos') === TOTAL - 1, 'un borrador no se ve desde la web')
 
 console.log(fallos ? `\n${fallos} comprobaciones fallidas` : '\nTodo correcto')
 process.exit(fallos ? 1 : 0)
