@@ -2,7 +2,7 @@
 import { Link, useParams } from 'react-router'
 import { useDatos, usePagina } from '../estado.jsx'
 import { CabeceraGrupo, Encabezado, PuntosClave } from '../componentes/base.jsx'
-import { HistoriaCard, ListaCards } from '../componentes/cards.jsx'
+import { HistoriaCard, ListaCards, Rejilla } from '../componentes/cards.jsx'
 import { mesAno, plural } from '../lib/texto.js'
 import NoEncontrada from './NoEncontrada.jsx'
 
@@ -43,7 +43,7 @@ export default function Aspecto() {
         <section key={s.id} aria-labelledby={`g-${s.id}`} data-tema={s.color} className="pagina-tema">
           <CabeceraGrupo id={`g-${s.id}`}>{s.nombre}</CabeceraGrupo>
           {s.id === 'voces'
-            ? <div className="rejilla-cards" style={{ '--cols': 2 }}>{cs.slice(0, MAX[s.id]).map((c) => <HistoriaCard key={c.id} c={c} abre="ficha" conPortada={false} />)}</div>
+            ? <Rejilla items={cs.slice(0, MAX[s.id])} cols={2} pinta={(c) => <HistoriaCard c={c} abre="ficha" conPortada={false} />} />
             : <ListaCards items={cs.slice(0, MAX[s.id])} abre="ficha" />}
           <Link to={`/${s.slug}?aspecto=${a.id}`} className="ver-todos">
             <span className="peq-d">{cs.length > MAX[s.id] ? `Ver los ${cs.length} de ${s.nombre}` : `Ir a ${s.nombre}`}</span><span className="peq" aria-hidden="true">→</span>

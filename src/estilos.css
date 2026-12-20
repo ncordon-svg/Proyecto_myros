@@ -205,7 +205,9 @@ main:focus, [tabindex='-1']:focus { outline: none; box-shadow: none; }
 .novedades__destacada .destacado { flex: 1; min-height: 0; }
 .bloque-fecha { width: 88px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--enf); color: var(--base); }
 .bloque-fecha .etq { color: var(--base); }
-.novedades__lista { border-left: 1px solid var(--fuerte); }
+.novedades__lista { border-left: 1px solid var(--fuerte); display: flex; flex-direction: column; }
+/* Las filas se reparten el alto de la destacada: sin hueco debajo */
+.novedades__lista > .novedad { flex: 1; }
 .novedad { display: flex; gap: var(--e5); padding: 0 var(--margen) 0 0; border-bottom: 1px solid var(--borde); position: relative; color: var(--fuerte); transition: background var(--dur) var(--curva); }
 .novedades__lista .novedad:last-child { border-bottom: 0; }
 .novedad:hover { background: var(--base); }
@@ -288,10 +290,16 @@ a.aspecto:hover { background: var(--sup); }
 
 .rejilla-cards { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); }
 .rejilla-cards[style*='--cols: 1'] > .card, .rejilla-cards[style*='--cols: 2'] > .card:nth-child(2n), .rejilla-cards[style*='--cols: 3'] > .card:nth-child(3n) { border-right: 0; }
-.columnas-historias { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); align-items: start; }
-.columnas-historias__col { display: flex; flex-direction: column; border-right: 1px solid var(--borde); min-width: 0; }
-.columnas-historias__col:last-child { border-right: 0; }
-.columnas-historias__col > .card { border-right: 0; }
+/* Rejilla adaptable (cards.jsx · Rejilla): la última fila reparte el ancho; sin línea derecha al final de fila */
+.rejilla-cards__celda { display: flex; min-width: 0; }
+.rejilla-cards__celda > .card { flex: 1; }
+.rejilla-cards__celda[data-fin] > .card { border-right: 0; }
+/* Al cerrar la página no hace falta la línea inferior */
+section:last-child > .rejilla-cards > .rejilla-cards__celda[data-ultima] > .card { border-bottom: 0; }
+section:last-child > .preguntas > .pregunta:last-child,
+section:last-child > .dos-mitades,
+section:last-child > .aspectos--preparacion > li,
+section:last-child > .filas > :last-child { border-bottom: 0; }
 
 .portada {
   min-height: 160px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--e1); color: var(--fuerte);
@@ -597,6 +605,8 @@ div.fuente .fuente__accion { visibility: hidden; }
   .h1 { font-size: 28px; line-height: 36px; letter-spacing: -0.5px; }
   .encabezado__texto { padding-top: var(--e7); padding-bottom: var(--e6); }
   .rejilla, .rejilla[style], .rejilla-cards, .rejilla-cards[style], .recomendado__cards, .columnas-historias, .conceptos, .aspectos--publicados, .relaciones, .puntos, .bloques-texto, .dos-mitades, .novedades, .pasos { grid-template-columns: 1fr !important; }
+  .rejilla-cards__celda { grid-column: auto !important; }
+  .rejilla-cards__celda > .card { border-right: 0 !important; }
   .rejilla > .celda, .rejilla-cards > .card, .recomendado__cards > .card, .conceptos > li, .puntos > .punto, .columnas-historias__col { border-right: 0 !important; }
   .aspectos--preparacion { grid-template-columns: 1fr 1fr; }
   .dos-mitades > :first-child, .novedades__lista, .pasos__lista { border-right: 0; border-left: 0; border-bottom: 1px solid var(--borde); }

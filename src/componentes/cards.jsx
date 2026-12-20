@@ -125,20 +125,37 @@ export function ListaCards({ items, abre, cols = 2 }) {
   if (!items.length) return null
   if (items[0].tipo === 'termino') return <div className="filas">{items.map((c) => <TerminoFila key={c.id} c={c} abre={abre} />)}</div>
   if (items[0].tipo === 'historia') return <ColumnasHistorias items={items} abre={abre} />
-  return <div className="rejilla-cards" style={{ '--cols': cols }}>{items.map((c) => <CardDe key={c.id} c={c} abre={abre} />)}</div>
+  return <Rejilla items={items} cols={cols} pinta={(c) => <CardDe c={c} abre={abre} />} />
 }
 
-// Cards · Historias: tres columnas que se rellenan por orden (como en Figma)
+// Cards · Historias: filas de tres que ocupan todo el ancho
 export function ColumnasHistorias({ items, abre, cols = 3 }) {
-  const columnas = Array.from({ length: Math.min(cols, items.length) }, () => [])
-  const peso = columnas.map(() => 0)
-  // Cada historia va a la columna más corta, para que no quede una sola columna larga (F-12)
-  items.forEach((c) => { const i = peso.indexOf(Math.min(...peso)); columnas[i].push(c); peso[i] += 1 + (c.titulo.length > 34 ? 0.3 : 0) })
+  return <Rejilla items={items} cols={cols} pinta={(c) => <HistoriaCard c={c} abre={abre} />} />
+}
+
+// Rejilla que se adapta al espacio: la última fila, si está incompleta, reparte el ancho entre
+// los elementos que quedan (no deja huecos). Marca el final de cada fila (sin línea derecha)
+// y la última fila (sin línea inferior cuando la rejilla cierra la página).
+export function Rejilla({ items, cols = 2, pinta }) {
+  const n = items.length
+  const c = Math.max(1, Math.min(cols, n))
+  const resto = n % c
+  const inicioUltima = n - (resto || c)
+  // Rejilla de c×resto pistas (o c si la fila está completa) para repartir sin decimales
+  const pistas = resto ? c * resto : c
   return (
-    <div className="columnas-historias" style={{ '--cols': columnas.length }}>
-      {columnas.map((col, i) => (
-        <div key={i} className="columnas-historias__col">{col.map((c) => <HistoriaCard key={c.id} c={c} abre={abre} />)}</div>
-      ))}
+    <div className="rejilla-cards" style={{ '--cols': pistas }}>
+      {items.map((it, i) => {
+        const ultima = i >= inicioUltima
+        const span = ultima && resto ? c : resto ? resto : 1
+        const fin = ultima ? i === n - 1 : (i + 1) % c === 0
+        return (
+          <div key={it.id ?? i} className="rejilla-cards__celda" style={{ gridColumn: `span ${span}` }}
+            data-fin={fin || undefined} data-ultima={ultima || undefined}>
+            {pinta(it)}
+          </div>
+        )
+      })}
     </div>
   )
 }
