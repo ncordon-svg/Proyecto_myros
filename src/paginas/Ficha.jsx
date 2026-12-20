@@ -1,16 +1,17 @@
 // Fichas completas: una plantilla por tipo (término, tema, historia, recurso).
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
-import { ArrowUpRight, FileText, Image as IconoImagen, Play, Quote } from 'lucide-react'
-import { useDatos, useDetalle, usePagina } from '../estado.jsx'
-import { CabeceraGrupo, Encabezado, Esqueleto, ErrorCarga, Preguntas, PuntosClave, Relaciones, relacionesDe } from '../componentes/base.jsx'
-import { HistoriaCard } from '../componentes/cards.jsx'
+import { ArrowRight, ArrowUpRight, FileText, Image as IconoImagen, Play, Quote } from 'lucide-react'
+import { rutaFicha, useDatos, useDetalle, usePagina, useUI } from '../estado.jsx'
+import { CabeceraGrupo, Destacado, Encabezado, Esqueleto, ErrorCarga, Preguntas, PuntosClave, Relaciones, relacionesDe } from '../componentes/base.jsx'
+import { HistoriaCard, TerminoFila } from '../componentes/cards.jsx'
+import { mismoAspecto, sugerencias } from '../lib/aprender.js'
 import { dos, mesAno } from '../lib/texto.js'
 import { EXTRA, VERSIONES, versionDe } from '../lib/detalle-extra.js'
 import NoEncontrada from './NoEncontrada.jsx'
 
 const ANCLAS = {
-  termino: [['saber', 'Lo que querrás saber'], ['uso', 'Cómo se usa'], ['comparacion', 'No confundir con'], ['medios', ''], ['relacionados', 'Para saber más']],
+  termino: [['saber', 'Lo que querrás saber'], ['lo-esencial', 'Lo esencial'], ['uso', 'Cómo se usa'], ['comparacion', 'No confundir con'], ['medios', ''], ['aprender', 'Para seguir aprendiendo'], ['mismo-aspecto', 'Más palabras de este aspecto'], ['relacionados', 'Para saber más'], ['falta', '¿Falta algo?']],
   tema: [['saber', 'Lo que querrás saber'], ['lo-esencial', 'Lo esencial'], ['pasos', 'Paso a paso'], ['desarrollo', 'En detalle'], ['preguntas', 'Preguntas frecuentes'], ['medios', ''], ['relacionados', 'Para saber más']],
   historia: [['saber', 'Lo que querrás saber'], ['historia', 'El relato'], ['preguntas', 'Lo que le ayudó'], ['medios', ''], ['mas-historias', 'Más historias'], ['relacionados', 'Para saber más']],
   recurso: [['saber', 'Lo que querrás saber'], ['lo-esencial', 'Lo esencial'], ['a-quien', 'A quién le sirve'], ['medios', ''], ['relacionados', 'Para saber más']],
@@ -30,7 +31,9 @@ export default function Ficha() {
   const saber = (extra.saber || []).slice(0, breve ? 3 : undefined)
   const hay = (k) => {
     if (k === 'saber') return saber.length > 0
-    if (breve && ['comparacion', 'desarrollo', 'preguntas', 'a-quien', 'mas-historias'].includes(k)) return false
+    if (breve && ['comparacion', 'desarrollo', 'preguntas', 'a-quien', 'mas-historias', 'aprender', 'mismo-aspecto', 'falta'].includes(k)) return false
+    if (k === 'mismo-aspecto') return mismoAspecto(store, c).lista.length > 0
+    if (k === 'aprender' || k === 'falta') return true
     if (!datos) return true
     const b = datos.cuerpo || {}
     return ({
@@ -77,12 +80,15 @@ export default function Ficha() {
               {c.tipo === 'historia' && <Historia c={c} d={datos} breve={breve} medios={medios} />}
               {c.tipo === 'recurso' && <Recurso c={c} d={datos} breve={breve} />}
               {c.tipo !== 'historia' && <GruposMedios grupos={medios} />}
+              {c.tipo === 'termino' && !breve && <Aprender c={c} d={datos} curadas={extra.lecturas} />}
+              {c.tipo === 'termino' && !breve && <MismoAspecto c={c} />}
               {relacionesDe(store, c.id).length > 0 && (
                 <section aria-labelledby="relacionados">
                   <CabeceraGrupo id="relacionados">Para saber más</CabeceraGrupo>
                   <Relaciones id={c.id} />
                 </section>
               )}
+              {c.tipo === 'termino' && !breve && <Falta c={c} />}
             </>
           )}
     </article>
@@ -116,8 +122,21 @@ function GruposMedios({ grupos }) {
 
 function Termino({ c, d, breve }) {
   const b = d.cuerpo || {}
+  const variantes = (d.variantes || c.termino?.variantes || []).filter(Boolean)
   return (
     <>
+      {(d.puntos.length > 0 || variantes.length > 0) && (
+        <section aria-labelledby="lo-esencial">
+          <CabeceraGrupo id="lo-esencial">Lo esencial</CabeceraGrupo>
+          {d.puntos.length > 0 && <PuntosClave puntos={d.puntos} />}
+          {variantes.length > 0 && (
+            <dl className="tambien">
+              <dt className="etq">También se dice</dt>
+              <dd className="peq-d">{variantes.join(' · ')}</dd>
+            </dl>
+          )}
+        </section>
+      )}
       {(b.usos || b.apartados?.length > 0) && (
         <section aria-labelledby="uso">
           <CabeceraGrupo id="uso">Cómo se usa</CabeceraGrupo>
@@ -322,5 +341,69 @@ function Recurso({ d, breve }) {
         </section>
       )}
     </>
+  )
+}
+
+// Para seguir aprendiendo: vídeos, artículos, fuentes y organizaciones (lib/aprender.js)
+function Aprender({ c, d, curadas = [] }) {
+  const store = useDatos()
+  const items = sugerencias(store, c, d.fuenteIds, curadas)
+  return (
+    <section aria-labelledby="aprender">
+      <CabeceraGrupo id="aprender">Para seguir aprendiendo</CabeceraGrupo>
+      <ul className="aprender">
+        {items.map((x) => {
+          const dentro = (
+            <>
+              <span className="aprender__cab">
+                <span className="etq">{x.tipo}</span>
+                {x.externo ? <ArrowUpRight size={16} aria-hidden="true" /> : <ArrowRight size={16} aria-hidden="true" />}
+              </span>
+              <span className="h4 aprender__titulo">{x.titulo}</span>
+              <span className="peq aprender__nota">{x.nota}</span>
+              {x.externo && <span className="solo-lector"> (se abre en otra pestaña)</span>}
+            </>
+          )
+          return (
+            <li key={x.titulo} className="aprender__item" data-tema={x.contenido?.seccion.color}>
+              {x.externo
+                ? <a className="aprender__enlace" href={x.url} target="_blank" rel="noreferrer">{dentro}</a>
+                : <Link className="aprender__enlace" to={rutaFicha(x.contenido)}>{dentro}</Link>}
+            </li>
+          )
+        })}
+      </ul>
+      <p className="nota aprender__aviso">Los enlaces externos se abren en otra pestaña. Las búsquedas muestran resultados que MYROS no ha revisado uno a uno.</p>
+    </section>
+  )
+}
+
+// Más palabras del mismo aspecto, con enlace al Glosario filtrado
+function MismoAspecto({ c }) {
+  const store = useDatos()
+  const { lista, total } = mismoAspecto(store, c)
+  if (!lista.length) return null
+  const asp = store.aspecto[c.aspectos[0]]
+  return (
+    <section aria-labelledby="mismo-aspecto">
+      <CabeceraGrupo id="mismo-aspecto" extra={`${total} términos`}>Más palabras de «{asp?.nombre}»</CabeceraGrupo>
+      {lista.map((x) => <TerminoFila key={x.id} c={x} abre="ficha" />)}
+      <Link to={`/${c.seccion.slug}?aspecto=${asp?.id}`} className="ver-todos">
+        <span className="peq-d">Ver los {total} términos de {asp?.nombre}</span><span className="peq" aria-hidden="true">→</span>
+      </Link>
+    </section>
+  )
+}
+
+// Cierre: proponer un término o corregir este
+function Falta({ c }) {
+  const { setDialogo } = useUI()
+  return (
+    <section aria-labelledby="falta">
+      <CabeceraGrupo id="falta">¿Falta algo?</CabeceraGrupo>
+      <Destacado etiqueta="Escríbenos" titulo={`¿Mejoramos «${c.titulo}»?`} nivel={3}
+        texto="Si echas en falta un matiz, un ejemplo o una palabra nueva, cuéntanoslo. Revisamos cada propuesta con el colectivo."
+        accion={<button type="button" className="boton" onClick={() => setDialogo('contacto')}>Proponer un cambio</button>} nota="Sin registro" />
+    </section>
   )
 }
