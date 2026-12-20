@@ -1,12 +1,14 @@
-/* MYROS · estilos. Tokens copiados de las variables de Figma (colección de color por sección). */
+/* MYROS · estilos. Tokens copiados de las variables de Figma (colección de color por sección).
+   --p300/--p400/--p600: pasos intermedios de cada familia (Primitivos en Figma). 600 = borde de control (≥3:1). */
 
 :root, [data-tema='verde'] {
   --base: #d6ffd7; --sup: #c5f4cb; --fuerte: #003c3d; --enf: #13625c; --borde: #59a88c; --osc-sup: #054d4b;
+ --p300: #a1dab6; --p400: #7ec1a1; --p600: #388474;
 }
-[data-tema='azul'] { --base: #c3eafe; --sup: #b3e0f8; --fuerte: #163a79; --enf: #1e5ba2; --borde: #509bd5; --osc-sup: #19498c; }
-[data-tema='lila'] { --base: #e0c5ff; --sup: #d7b8f9; --fuerte: #420b5c; --enf: #642788; --borde: #9d66c8; --osc-sup: #511770; }
-[data-tema='amarillo'] { --base: #f7f1ce; --sup: #ece4bd; --fuerte: #4a2b03; --enf: #704d1a; --borde: #ac9159; --osc-sup: #5b3a0c; }
-[data-tema='rojo'] { --base: #ffdcbb; --sup: #fbd0a9; --fuerte: #870000; --enf: #ab3105; --borde: #e07838; --osc-sup: #971b02; }
+[data-tema='azul'] { --base: #c3eafe; --sup: #b3e0f8; --fuerte: #163a79; --enf: #1e5ba2; --borde: #509bd5; --osc-sup: #19498c; --p300: #93c9ed; --p400: #72b2e1; --p600: #377bbb; }
+[data-tema='lila'] { --base: #e0c5ff; --sup: #d7b8f9; --fuerte: #420b5c; --enf: #642788; --borde: #9d66c8; --osc-sup: #511770; --p300: #c39de9; --p400: #b081d8; --p600: #8047a8; }
+[data-tema='amarillo'] { --base: #f7f1ce; --sup: #ece4bd; --fuerte: #4a2b03; --enf: #704d1a; --borde: #ac9159; --osc-sup: #5b3a0c; --p300: #d6c89b; --p400: #c1ac7a; --p600: #8e6e3a; }
+[data-tema='rojo'] { --base: #ffdcbb; --sup: #fbd0a9; --fuerte: #870000; --enf: #ab3105; --borde: #e07838; --osc-sup: #971b02; --p300: #f3b385; --p400: #ea9661; --p600: #c65621; }
 
 :root, [data-tema] {
   /* Se recalculan en cada tema: el texto secundario es Énfasis (como en Figma) */
