@@ -193,10 +193,10 @@ main:focus, [tabindex='-1']:focus { outline: none; box-shadow: none; }
 .tesela:hover { background: var(--sup); }
 .tesela__sec { color: var(--texto-2); }
 
-/* --sup-pagina guarda la superficie de la página: el hover no toma el color de la sección */
-.novedades { --sup-pagina: var(--sup); display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--borde); }
+/* Hover: fondo claro (paso 100) de la sección de cada novedad */
+.novedades { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--borde); }
 .novedades__destacada { display: flex; flex-direction: column; color: var(--fuerte); position: relative; transition: background var(--dur) var(--curva); }
-.novedades__destacada:hover { background: var(--sup-pagina); }
+.novedades__destacada:hover { background: var(--base); }
 .novedades__destacada .portada { --fuerte: var(--enf); }
 .novedades__destacada-cuerpo { display: flex; flex: 1; min-height: 0; }
 .novedades__destacada .destacado { flex: 1; min-height: 0; }
@@ -205,7 +205,7 @@ main:focus, [tabindex='-1']:focus { outline: none; box-shadow: none; }
 .novedades__lista { border-left: 1px solid var(--fuerte); }
 .novedad { display: flex; gap: var(--e5); padding: 0 var(--margen) 0 0; border-bottom: 1px solid var(--borde); position: relative; color: var(--fuerte); transition: background var(--dur) var(--curva); }
 .novedades__lista .novedad:last-child { border-bottom: 0; }
-.novedad:hover { background: var(--sup-pagina); }
+.novedad:hover { background: var(--base); }
 .novedad__cuerpo { display: flex; flex-direction: column; gap: var(--e1); flex: 1; min-width: 0; padding: var(--e4) 0; }
 .novedad__titulo { display: block; text-decoration: none; }
 .novedad .peq { color: var(--texto-2); }
